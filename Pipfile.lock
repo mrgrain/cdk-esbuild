@@ -35,11 +35,11 @@
         },
         "aws-cdk.asset-awscli-v1": {
             "hashes": [
-                "sha256:775873e7421ea3464c0126b8e61daa68e0af6c8ba79d29998e778662bdd1d73c",
-                "sha256:85c676cb5e0d352e3da97c6f6db415f43894a24330ba9f655cf59b99bfe41451"
+                "sha256:3766e7d9280693db5bf759a0e46033ad9d996c0ccb8e832cee22a6e366e1c85e",
+                "sha256:a8d2d096235233190db9e8a7e4e3575a6624c2c6324a40f4549219354bd3c83d"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.2.296"
+            "version": "==2.2.297"
         },
         "aws-cdk.asset-kubectl-v20": {
             "hashes": [
@@ -84,11 +84,11 @@
         },
         "jsii": {
             "hashes": [
-                "sha256:16d6b3e25bbaa081dd39eabe910b07f646fe4988302d8aae401690f247baf7df",
-                "sha256:2fe1c5f2a5a405a5fbaaafb8b362cdf6a30171589e508c01682f33c5d529172f"
+                "sha256:63ecd5bbec13e7ac4edd962b6ec834dc70def79c186a973f7c60edd57b7c3849",
+                "sha256:9d006ebf44ef171595a339bb691e86b4008a45ed454b65b2826a8122d2087278"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.142.0"
+            "version": "==1.143.0"
         },
         "mrgrain-cdk-esbuild": {
             "hashes": [
