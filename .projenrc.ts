@@ -1,4 +1,3 @@
-import { components } from 'mrpj';
 import { awscdk, github, javascript, JsonPatch, vscode } from 'projen';
 import { SourceFile } from 'ts-morph';
 import { StableReleases, TypeScriptSourceFile, WordmarkReadme } from './projenrc';
@@ -78,18 +77,27 @@ const project = new awscdk.AwsCdkConstructLibrary({
 
   // Automation
   githubOptions: {
-    projenCredentials: github.GithubCredentials.fromApp(),
+    projenCredentials: github.GithubCredentials.fromApp({
+      environment: 'automation',
+    }),
     pullRequestLintOptions: {
       semanticTitleOptions: {
         types: ['feat', 'fix', 'chore', 'docs', 'ci', 'revert'],
+      },
+    },
+    mergify: false,
+    kodiak: true,
+    kodiakOptions: {
+      merge: {
+        requireAutomergeLabel: false,
       },
     },
   },
   autoApproveUpgrades: true,
   autoApproveOptions: {
     allowedUsernames: [
-      'projen-builder[bot]', // Bot account for upgrade PRs
-      'mergify[bot]', // Bot account for backports
+      'projen-builder[bot]',
+      'dependabot[bot]',
       'mrgrain', // Auto-approve PRs of main maintainer
     ],
   },
@@ -169,15 +177,6 @@ const project = new awscdk.AwsCdkConstructLibrary({
 });
 stableReleases.bind(project);
 
-// auto approve backports
-project.tryFindObjectFile('.mergify.yml')?.addOverride('defaults.actions.backport', {
-  labels: ['auto-approve'],
-});
-project.tryFindObjectFile('.mergify.yml')?.addOverride('merge_queue', {
-  max_parallel_checks: 1,
-});
-project.tryFindObjectFile('.mergify.yml')?.addDeletionOverride('queue_rules.0.conditions');
-
 // Go does not compile when using older versions with the current constructs requirement
 // @TODO remove when releasing v6 and upping the minium CDK requirement
 project.tasks.tryFind('package:go')?.env('JSII_BUILD_GO', '0');
@@ -188,7 +187,7 @@ new IntegrationTests(project, {
     cdkVersion: '2.84.0',
   },
   go: {
-    goVersion: '1.25.0',
+    goVersion: '1.26.0',
     cdkVersion: '2.239.0',
   },
 });
@@ -345,16 +344,6 @@ new TypeScriptSourceFile(project, 'src/esbuild-types.ts', {
 project.github?.tryFindWorkflow('release')?.file?.patch(
   JsonPatch.add('/jobs/release_npm/steps/0/with/node-version', '24.x'),
 );
-
-// Automation environment for upgrades
-for (const wf of project.components.filter(c => c instanceof javascript.UpgradeDependencies).flatMap(c => c.workflows)) {
-  wf.file?.patch(JsonPatch.add('/jobs/pr/environment', 'automation'));
-}
-
-// Enable self-mutation on forks
-new components.SelfMutationOnForks(project, {
-  environment: 'automation',
-});
 
 // Synth project
 project.synth();

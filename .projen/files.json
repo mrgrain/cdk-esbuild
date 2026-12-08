@@ -10,7 +10,7 @@
     ".github/workflows/self-mutation.yml",
     ".github/workflows/upgrade-v5.yml",
     ".gitignore",
-    ".mergify.yml",
+    ".kodiak.toml",
     ".node-version",
     ".nvmrc",
     ".projen/deps.json",
