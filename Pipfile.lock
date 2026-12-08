@@ -35,11 +35,11 @@
         },
         "aws-cdk.asset-awscli-v1": {
             "hashes": [
-                "sha256:3766e7d9280693db5bf759a0e46033ad9d996c0ccb8e832cee22a6e366e1c85e",
-                "sha256:a8d2d096235233190db9e8a7e4e3575a6624c2c6324a40f4549219354bd3c83d"
+                "sha256:60c7746d4541318557201a5875a63a1bb902eea8438546496a86b29f236d7556",
+                "sha256:cc7a9eeedf1478193dafb3e69c3466e26e63f5b0d0a44bc1a70dd65193d432bd"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.2.297"
+            "version": "==2.2.298"
         },
         "aws-cdk.asset-kubectl-v20": {
             "hashes": [
