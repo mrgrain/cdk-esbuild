@@ -12,7 +12,7 @@
 /.github/workflows/self-mutation.yml linguist-generated
 /.github/workflows/upgrade-v5.yml linguist-generated
 /.gitignore linguist-generated
-/.mergify.yml linguist-generated
+/.kodiak.toml linguist-generated
 /.node-version linguist-generated
 /.npmignore linguist-generated
 /.nvmrc linguist-generated
