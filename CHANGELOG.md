@@ -1,4 +1,10 @@
 
+## [5.9.0](https://github.com/mrgrain/cdk-esbuild/compare/v5.8.6...v5.9.0) (2026-12-08)
+
+### Features
+
+* **deps:** upgrade esbuild to ^0.28.2 ([#1921](https://github.com/mrgrain/cdk-esbuild/issues/1921)) ([594c1a8](https://github.com/mrgrain/cdk-esbuild/commit/594c1a8e87a4544d871aa1e019d477049a1837ad))
+
 ## [5.8.6](https://github.com/mrgrain/cdk-esbuild/compare/v5.8.5...v5.8.6) (2026-12-08)
 
 ## [5.8.5](https://github.com/mrgrain/cdk-esbuild/compare/v5.8.4...v5.8.5) (2026-10-01)
