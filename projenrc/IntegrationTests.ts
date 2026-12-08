@@ -1,6 +1,6 @@
 import { readdirSync } from 'fs';
 import { basename, join } from 'path';
-import { Component, JsonPatch, awscdk } from 'projen';
+import { Component, JsonPatch, awscdk, github } from 'projen';
 import { GoDotMod } from './GoDotMod';
 import { Pipenv } from './Pipenv';
 
@@ -118,7 +118,7 @@ export class IntegrationTests extends Component {
     // Workflow
     this.project.buildWorkflow?.addPostBuildSteps(
       {
-        uses: 'actions/setup-python@v5',
+        uses: github.ActionRefs.ACTIONS_SETUP_PYTHON,
         with: { 'python-version': '3.x' },
       },
       {
@@ -195,8 +195,8 @@ export class IntegrationTests extends Component {
     // Workflow
     this.project.buildWorkflow?.addPostBuildSteps(
       {
-        uses: 'actions/setup-go@v5',
-        with: { 'go-version': '^1.18.0' },
+        uses: github.ActionRefs.ACTIONS_SETUP_GO,
+        with: { 'go-version': options.goVersion },
       },
       {
         name: 'Update go.mod',

@@ -51,17 +51,6 @@ export class StableReleases {
       project.addDevDeps( `@aws-cdk/aws-synthetics-alpha@${opts.syntheticsVersion ?? opts.cdkVersion + '-alpha.0'}`);
     };
 
-    const appToken = (repositories?: string[], permissions?: github.workflows.AppPermissions) => {
-      return github.GithubCredentials.fromApp({
-        appIdSecret: 'PROJEN_APP_ID',
-        privateKeySecret: 'PROJEN_APP_PRIVATE_KEY',
-        owner: repositories ? '${{ github.repository_owner }}' : undefined,
-        repositories,
-        permissions,
-        environment: 'automation',
-      });
-    };
-
     /**
      * Configure features for all branches
      */
@@ -95,7 +84,7 @@ fi`,
       );
 
       // Use the app to publish the changelog
-      const releaseToken = appToken();
+      const releaseToken = project.github?.projenCredentials!;
       releaseWorkflow?.patch(
         JsonPatch.add('/jobs/release/environment', releaseToken.environment),
         JsonPatch.add('/jobs/release/steps/0', releaseToken.setupSteps[0]),
@@ -120,27 +109,11 @@ fi`,
 
       // Additional npm dist tags
       if (opts.npmDistTags) {
-        // @todo: revert once `npm dist-tag add` is supported by trusted publishers
         tagOnNpm(opts.npmDistTags);
-        // releaseWorkflow?.patch(JsonPatch.add('/jobs/release_npm/steps/-', {
-        //   id: 'npm_oidc_token',
-        //   uses: 'electron/npm-trusted-auth-action@v1.0.0',
-        //   with: {
-        //     'package-name': project.package.packageName,
-        //   },
-        // }));
-        // releaseWorkflow?.patch(JsonPatch.add('/jobs/release_npm/steps/-', tagOnNpm(opts.npmDistTags)));
       }
 
       // release: Go
-      const goPublishToken = appToken(
-        [project.package.manifest.jsii?.targets?.go?.moduleName?.split('/').pop()],
-        { contents: github.workflows.AppPermission.WRITE },
-      );
       releaseWorkflow?.patch(
-        JsonPatch.add('/jobs/release_golang/environment', goPublishToken.environment),
-        JsonPatch.add('/jobs/release_golang/steps/10', goPublishToken.setupSteps[0]),
-        JsonPatch.add('/jobs/release_golang/steps/11/env/GITHUB_TOKEN', `x-access-token:${goPublishToken.tokenRef}`),
         JsonPatch.add('/jobs/release_golang/steps/11/env/GIT_BRANCH', branch),
       );
     };
@@ -160,9 +133,6 @@ fi`,
           'version=`cat dist.old/version.txt`',
           'echo $version',
         ].concat(tags.map(tag => `npm dist-tag add ${project.package.packageName}@$version ${tag}`)).join('\n'),
-        env: {
-          NPM_TOKEN: '${{ steps.npm_oidc_token.outputs.npm-token }}',
-        },
       };
     };
 
