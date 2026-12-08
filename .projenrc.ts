@@ -38,6 +38,16 @@ const stableReleases = new StableReleases('v5', {
   },
 });
 
+const projenBuilderApp = github.GithubCredentials.fromApp({
+  environment: 'automation',
+});
+const projenBuilderAppForGo = github.GithubCredentials.fromApp({
+  environment: 'automation',
+  permissions: { contents: github.workflows.AppPermission.WRITE },
+  owner: '${{ github.repository_owner }}',
+  repositories: ['cdk-esbuild-go'],
+});
+
 const project = new awscdk.AwsCdkConstructLibrary({
   packageManager: javascript.NodePackageManager.NPM,
   projenrcTs: true,
@@ -77,9 +87,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
 
   // Automation
   githubOptions: {
-    projenCredentials: github.GithubCredentials.fromApp({
-      environment: 'automation',
-    }),
+    projenCredentials: projenBuilderApp,
     pullRequestLintOptions: {
       semanticTitleOptions: {
         types: ['feat', 'fix', 'chore', 'docs', 'ci', 'revert'],
@@ -119,6 +127,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
   publishToGo: {
     moduleName: 'github.com/mrgrain/cdk-esbuild-go',
     packageName: 'cdkesbuild',
+    githubCredentials: projenBuilderAppForGo,
   },
   publishToMaven: {
     mavenServerId: 'central-ossrh',
