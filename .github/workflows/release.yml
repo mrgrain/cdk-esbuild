@@ -180,6 +180,11 @@ jobs:
           NPM_TRUSTED_PUBLISHER: "true"
           PUBLIB_DRYRUN: ${{ inputs.dry_run }}
         run: npx '-p' 'publib@latest' 'publib-npm'
+      - name: Update tags
+        run: |-
+          version=`cat dist.old/version.txt`
+          echo $version
+          npm dist-tag add @mrgrain/cdk-esbuild@$version cdk-v2
   release_maven:
     name: Publish to Maven Central
     needs: release

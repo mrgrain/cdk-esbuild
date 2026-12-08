@@ -109,7 +109,7 @@ fi`,
 
       // Additional npm dist tags
       if (opts.npmDistTags) {
-        tagOnNpm(opts.npmDistTags);
+        releaseWorkflow?.patch(JsonPatch.add('/jobs/release_npm/steps/-', tagOnNpm(opts.npmDistTags)));
       }
 
       // release: Go
