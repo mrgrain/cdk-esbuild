@@ -376,6 +376,7 @@ const buildOptions: BuildOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.logLevel">logLevel</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-level. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.logLimit">logLimit</a></code> | <code>number</code> | Documentation: https://esbuild.github.io/api/#log-limit. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
+| <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mainFields">mainFields</a></code> | <code>string[]</code> | Documentation: https://esbuild.github.io/api/#main-fields. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
@@ -815,6 +816,18 @@ public readonly logOverride: {[ key: string ]: string};
 - *Type:* {[ key: string ]: string}
 
 Documentation: https://esbuild.github.io/api/#log-override.
+
+---
+
+##### `logStyle`<sup>Optional</sup> <a name="logStyle" id="@mrgrain/cdk-esbuild.BuildOptions.property.logStyle"></a>
+
+```typescript
+public readonly logStyle: string;
+```
+
+- *Type:* string
+
+Documentation: https://esbuild.github.io/api/#log-style.
 
 ---
 
@@ -1764,6 +1777,7 @@ const providerBuildOptions: ProviderBuildOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logLevel">logLevel</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-level. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logLimit">logLimit</a></code> | <code>number</code> | Documentation: https://esbuild.github.io/api/#log-limit. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
+| <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mainFields">mainFields</a></code> | <code>string[]</code> | Documentation: https://esbuild.github.io/api/#main-fields. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
@@ -2207,6 +2221,18 @@ Documentation: https://esbuild.github.io/api/#log-override.
 
 ---
 
+##### `logStyle`<sup>Optional</sup> <a name="logStyle" id="@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logStyle"></a>
+
+```typescript
+public readonly logStyle: string;
+```
+
+- *Type:* string
+
+Documentation: https://esbuild.github.io/api/#log-style.
+
+---
+
 ##### `mainFields`<sup>Optional</sup> <a name="mainFields" id="@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mainFields"></a>
 
 ```typescript
@@ -2629,6 +2655,7 @@ const providerTransformOptions: ProviderTransformOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logLevel">logLevel</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-level. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logLimit">logLimit</a></code> | <code>number</code> | Documentation: https://esbuild.github.io/api/#log-limit. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
+| <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleQuoted">mangleQuoted</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
@@ -2938,6 +2965,18 @@ Documentation: https://esbuild.github.io/api/#log-override.
 
 ---
 
+##### `logStyle`<sup>Optional</sup> <a name="logStyle" id="@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logStyle"></a>
+
+```typescript
+public readonly logStyle: string;
+```
+
+- *Type:* string
+
+Documentation: https://esbuild.github.io/api/#log-style.
+
+---
+
 ##### `mangleCache`<sup>Optional</sup> <a name="mangleCache" id="@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleCache"></a>
 
 ```typescript
@@ -3243,6 +3282,7 @@ const transformOptions: TransformOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logLevel">logLevel</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-level. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logLimit">logLimit</a></code> | <code>number</code> | Documentation: https://esbuild.github.io/api/#log-limit. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
+| <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleQuoted">mangleQuoted</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
@@ -3549,6 +3589,18 @@ public readonly logOverride: {[ key: string ]: string};
 - *Type:* {[ key: string ]: string}
 
 Documentation: https://esbuild.github.io/api/#log-override.
+
+---
+
+##### `logStyle`<sup>Optional</sup> <a name="logStyle" id="@mrgrain/cdk-esbuild.TransformOptions.property.logStyle"></a>
+
+```typescript
+public readonly logStyle: string;
+```
+
+- *Type:* string
+
+Documentation: https://esbuild.github.io/api/#log-style.
 
 ---
 
