@@ -4,6 +4,8 @@
 
 ### TypeScriptAsset <a name="TypeScriptAsset" id="@mrgrain/cdk-esbuild.TypeScriptAsset"></a>
 
+- *Implements:* constructs.IConstruct, constructs.IDependable, aws-cdk-lib.IAsset
+
 Bundles the entry points and creates a CDK asset which is uploaded to the bootstrapped CDK S3 bucket during deployment.
 
 The asset can be used by other constructs.
