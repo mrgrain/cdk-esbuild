@@ -64,7 +64,7 @@
       "description": "Print the releasable commits since the latest release",
       "steps": [
         {
-          "exec": "git log --oneline $LATEST_TAG..HEAD"
+          "exec": "git log --no-merges --oneline $LATEST_TAG..HEAD -E --grep '^(feat|fix|revert){1}(\\([^()[:space:]]+\\))?(!)?:[[:blank:]]+.+' -- ."
         }
       ]
     },
@@ -147,8 +147,17 @@
       "steps": [
         {
           "execArgs": [
-            "ts-node",
-            "--project",
+            "tsc",
+            "--noEmit",
+            "-p",
+            "projenrc/tsconfig.json"
+          ],
+          "name": "typecheck"
+        },
+        {
+          "execArgs": [
+            "tsx",
+            "--tsconfig",
             "projenrc/tsconfig.json",
             ".projenrc.ts"
           ]
@@ -520,8 +529,8 @@
             "--target=minor",
             "--peer",
             "--no-deprecated",
-            "--dep=dev,prod,peer,optional",
-            "--filter=@types/eslint,@types/jest,eslint-import-resolver-typescript,eslint-plugin-import,jest,jest-mock,jsii-diff,jsii-pacmak,projen,ts-jest,ts-morph,ts-node"
+            "--dep=prod,optional,dev",
+            "--filter=@types/eslint,@types/jest,eslint-import-resolver-typescript,eslint-plugin-import,jest,jest-mock,jsii-diff,jsii-pacmak,projen,ts-jest,ts-morph,tsx"
           ]
         },
         {
@@ -540,6 +549,7 @@
             "@typescript-eslint/eslint-plugin",
             "@typescript-eslint/parser",
             "commit-and-tag-version",
+            "constructs",
             "esbuild",
             "eslint-import-resolver-typescript",
             "eslint-plugin-import",
@@ -556,10 +566,8 @@
             "projen",
             "ts-jest",
             "ts-morph",
-            "ts-node",
-            "typescript",
-            "aws-cdk-lib",
-            "constructs"
+            "tsx",
+            "typescript"
           ]
         },
         {

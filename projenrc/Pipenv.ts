@@ -1,4 +1,5 @@
-import { Project, TextFile } from 'projen';
+import type { Project } from 'projen';
+import { TextFile } from 'projen';
 
 export interface PipenvOptions {
   /**

@@ -2,7 +2,7 @@ import { FileSystem } from 'aws-cdk-lib';
 import * as esbuild from 'esbuild';
 import { mocked } from 'jest-mock';
 import { EsbuildBundler } from '../src/bundler';
-import { BuildOptions, BuildResult } from '../src/esbuild-types';
+import type { BuildOptions, BuildResult } from '../src/esbuild-types';
 
 const buildSync = jest.fn();
 const buildProvider = { buildSync };

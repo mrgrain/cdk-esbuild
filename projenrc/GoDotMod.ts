@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'fs';
-import { Project, TextFile } from 'projen';
+import type { Project } from 'projen';
+import { TextFile } from 'projen';
 
 /**
  * Options for `GoDotMod`.

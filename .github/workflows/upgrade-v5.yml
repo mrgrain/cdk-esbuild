@@ -4,7 +4,7 @@ name: upgrade-v5
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: 0 0 * * *
+    - cron: 0 5 * * 1
 jobs:
   upgrade:
     name: Upgrade
@@ -23,7 +23,7 @@ jobs:
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - name: Install dependencies
         id: install_dependencies

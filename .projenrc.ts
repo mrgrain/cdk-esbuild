@@ -1,5 +1,6 @@
-import { awscdk, github, javascript, JsonPatch, vscode } from 'projen';
-import { SourceFile } from 'ts-morph';
+import { components, ConstructProject } from 'mrpj';
+import { github, vscode } from 'projen';
+import type { SourceFile } from 'ts-morph';
 import { StableReleases, TypeScriptSourceFile, WordmarkReadme } from './projenrc';
 import { IntegrationTests } from './projenrc/IntegrationTests';
 import { Esbuild } from './src/private/esbuild-source';
@@ -38,9 +39,6 @@ const stableReleases = new StableReleases('v5', {
   },
 });
 
-const projenBuilderApp = github.GithubCredentials.fromApp({
-  environment: 'automation',
-});
 const projenBuilderAppForGo = github.GithubCredentials.fromApp({
   environment: 'automation',
   permissions: { contents: github.workflows.AppPermission.WRITE },
@@ -48,16 +46,14 @@ const projenBuilderAppForGo = github.GithubCredentials.fromApp({
   repositories: ['cdk-esbuild-go'],
 });
 
-const project = new awscdk.AwsCdkConstructLibrary({
-  packageManager: javascript.NodePackageManager.NPM,
-  projenrcTs: true,
+const project = new ConstructProject({
+  repo: 'mrgrain/cdk-esbuild',
+  automationAppName: 'projen-builder',
+  upgrades: components.DependencyUpgrades.combined(),
 
   // Project info
-  name: '@mrgrain/cdk-esbuild',
-  repositoryUrl: 'https://github.com/mrgrain/cdk-esbuild',
   description:
     'CDK constructs for esbuild, an extremely fast JavaScript bundler',
-  homepage: 'https://github.com/mrgrain/cdk-esbuild',
   keywords: [
     'aws-cdk',
     'bundler',
@@ -70,11 +66,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
     'static website',
   ],
   constructsVersion: '10.5.0',
-  author: 'Moritz Kornher',
+  authorName: 'Moritz Kornher',
   authorAddress: '',
   authorEmail: 'mail@moritzkornher.de',
-  authorUrl: 'https://moritzkornher.de',
-  license: 'MIT',
   copyrightOwner: 'Moritz Kornher',
 
   // Testing
@@ -85,34 +79,8 @@ const project = new awscdk.AwsCdkConstructLibrary({
     },
   },
 
-  // Automation
-  githubOptions: {
-    projenCredentials: projenBuilderApp,
-    pullRequestLintOptions: {
-      semanticTitleOptions: {
-        types: ['feat', 'fix', 'chore', 'docs', 'ci', 'revert'],
-      },
-    },
-    mergify: false,
-    kodiak: true,
-    kodiakOptions: {
-      merge: {
-        requireAutomergeLabel: false,
-      },
-    },
-  },
-  autoApproveUpgrades: true,
-  autoApproveOptions: {
-    allowedUsernames: [
-      'projen-builder[bot]',
-      'dependabot[bot]',
-      'mrgrain', // Auto-approve PRs of main maintainer
-    ],
-  },
-
   // Release
-  releaseEnvironment: 'release',
-  npmTrustedPublishing: true,
+  release: true,
   publishToPypi: {
     trustedPublishing: true,
     distName: 'mrgrain.cdk-esbuild',
@@ -145,7 +113,7 @@ const project = new awscdk.AwsCdkConstructLibrary({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@<1',
+    'mrpj@^0.6.0',
   ],
 
   // Ignore files
@@ -162,7 +130,6 @@ const project = new awscdk.AwsCdkConstructLibrary({
     ignorePatterns: [
       '.npmrc',
       '.versionrc',
-      '.gitattributes',
       '*.tgz',
       '*.gz',
       '*.zip',
@@ -171,8 +138,6 @@ const project = new awscdk.AwsCdkConstructLibrary({
       '/examples',
       'PUBLISHING.md',
       '.vscode',
-      '.projenrc.ts',
-      'projenrc',
       '/images',
       'API.md',
       'CHANGELOG.md',
@@ -185,6 +150,9 @@ const project = new awscdk.AwsCdkConstructLibrary({
   ...stableReleases.projectOptions,
 });
 stableReleases.bind(project);
+
+// No exports map, it would block deep imports that users might rely on
+project.package.file.addDeletionOverride('exports');
 
 // Go does not compile when using older versions with the current constructs requirement
 // @TODO remove when releasing v6 and upping the minium CDK requirement
@@ -240,7 +208,6 @@ new WordmarkReadme(project, { altText: 'cdk-esbuild' });
 // eslint
 project.eslint?.addRules({
   'no-console': 'error',
-  'eol-last': ['error', 'always'],
   '@typescript-eslint/member-ordering': 'off',
 });
 project.eslint?.addOverride({
@@ -348,11 +315,6 @@ new TypeScriptSourceFile(project, 'src/esbuild-types.ts', {
       ?.setIsReadonly(true);
   },
 });
-
-// tmp: NPM Trusted Publishing needs a newer npm version
-project.github?.tryFindWorkflow('release')?.file?.patch(
-  JsonPatch.add('/jobs/release_npm/steps/0/with/node-version', '24.x'),
-);
 
 // Synth project
 project.synth();

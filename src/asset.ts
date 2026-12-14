@@ -1,9 +1,11 @@
 import { isAbsolute, relative } from 'path';
 import { AssetHashType } from 'aws-cdk-lib';
 import { Asset as S3Asset } from 'aws-cdk-lib/aws-s3-assets';
-import { Construct, Node } from 'constructs';
-import { EsbuildBundler, EntryPoints } from './bundler';
-import { TypeScriptCodeProps } from './code';
+import type { Construct } from 'constructs';
+import { Node } from 'constructs';
+import type { EntryPoints } from './bundler';
+import { EsbuildBundler } from './bundler';
+import type { TypeScriptCodeProps } from './code';
 
 
 export interface TypeScriptAssetProps extends TypeScriptCodeProps {

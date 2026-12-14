@@ -1,6 +1,8 @@
 import type { IConstruct } from 'constructs';
-import { Component, FileBase, FileBaseOptions, javascript, Project as ProjenProject, Task } from 'projen';
-import { Project, SourceFile } from 'ts-morph';
+import type { FileBaseOptions, Project as ProjenProject, Task } from 'projen';
+import { Component, FileBase, javascript } from 'projen';
+import type { SourceFile } from 'ts-morph';
+import { Project } from 'ts-morph';
 
 interface TypeScriptSourceFileOptions extends Omit<FileBaseOptions, 'readonly'> {
   source: string;

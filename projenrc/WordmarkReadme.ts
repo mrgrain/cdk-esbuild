@@ -1,5 +1,5 @@
 import { Component } from 'projen';
-import { JsiiProject } from 'projen/lib/cdk';
+import type { JsiiProject } from 'projen/lib/cdk';
 
 enum WordmarkStyle {
   DEFAULT,
@@ -35,7 +35,7 @@ export class WordmarkReadme extends Component {
   }
 
   private imageTag(style: WordmarkStyle): string {
-    const baseUrl = this.project.package.manifest.repository.url.replace('https://github.com/', 'https://raw.githubusercontent.com/');
+    const baseUrl = this.project.package.manifest.homepage.replace('https://github.com/', 'https://raw.githubusercontent.com/');
     const altText = this.options.altText ?? this.project.name;
 
     return `<img src="${baseUrl}/main/images/${this.imageFile(style)}" alt="${altText}">`;

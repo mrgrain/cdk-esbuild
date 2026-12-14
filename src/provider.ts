@@ -1,6 +1,6 @@
 import { DefaultTokenResolver, StringConcat, Token, Tokenization } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { BuildOptions, TransformOptions } from './esbuild-types';
+import type { BuildOptions, TransformOptions } from './esbuild-types';
 import { Esbuild, EsbuildSource } from './private/esbuild-source';
 
 export { EsbuildSource } from './private/esbuild-source';

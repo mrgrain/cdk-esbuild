@@ -201,11 +201,16 @@
       "error"
     ],
     "@typescript-eslint/member-ordering": "off",
-    "no-console": "error",
-    "eol-last": [
+    "@stylistic/eol-last": [
       "error",
       "always"
-    ]
+    ],
+    "@stylistic/space-in-parens": [
+      "error",
+      "never"
+    ],
+    "@typescript-eslint/consistent-type-imports": "error",
+    "no-console": "error"
   },
   "overrides": [
     {

@@ -1,5 +1,6 @@
 import * as esbuild from 'esbuild';
-import { BuildOptions, EsbuildProvider, TransformOptions } from '../src';
+import type { BuildOptions, TransformOptions } from '../src';
+import { EsbuildProvider } from '../src';
 
 describe('Build API', () => {
 
