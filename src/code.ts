@@ -1,12 +1,14 @@
-import { CfnResource, Stack } from 'aws-cdk-lib';
-import { ResourceBindOptions, Code, CodeConfig } from 'aws-cdk-lib/aws-lambda';
-import { Construct } from 'constructs';
+import type { CfnResource } from 'aws-cdk-lib';
+import { Stack } from 'aws-cdk-lib';
+import type { ResourceBindOptions, CodeConfig } from 'aws-cdk-lib/aws-lambda';
+import { Code } from 'aws-cdk-lib/aws-lambda';
+import type { Construct } from 'constructs';
+import type { TypeScriptAssetProps } from './asset';
 import {
-  TypeScriptAssetProps,
   TypeScriptAsset,
 } from './asset';
-import { BundlerProps, EntryPoints } from './bundler';
-import { BuildOptions } from './esbuild-types';
+import type { BundlerProps, EntryPoints } from './bundler';
+import type { BuildOptions } from './esbuild-types';
 import { defaultPlatformProps, uniqueAssetId } from './private/utils';
 
 export { CodeConfig } from 'aws-cdk-lib/aws-lambda';

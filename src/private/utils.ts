@@ -1,5 +1,5 @@
-import { IConstruct } from 'constructs';
-import { BuildOptions, Platform, TransformOptions } from '../esbuild-types';
+import type { IConstruct } from 'constructs';
+import type { BuildOptions, Platform, TransformOptions } from '../esbuild-types';
 
 export function isEsbuildError(error: unknown): boolean {
   return !!error

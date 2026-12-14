@@ -1,14 +1,15 @@
 import { Stack } from 'aws-cdk-lib';
-import {
+import type {
   DeploymentSourceContext,
   ISource,
   SourceConfig,
 } from 'aws-cdk-lib/aws-s3-deployment';
-import { Construct } from 'constructs';
-import { TypeScriptAsset, TypeScriptAssetProps } from './asset';
-import { EntryPoints } from './bundler';
-import { TypeScriptCodeProps } from './code';
-import { BuildOptions } from './esbuild-types';
+import type { Construct } from 'constructs';
+import type { TypeScriptAssetProps } from './asset';
+import { TypeScriptAsset } from './asset';
+import type { EntryPoints } from './bundler';
+import type { TypeScriptCodeProps } from './code';
+import type { BuildOptions } from './esbuild-types';
 import { uniqueAssetId } from './private/utils';
 
 export interface TypeScriptSourceProps extends TypeScriptCodeProps {};

@@ -48,7 +48,7 @@ jobs:
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - name: Install dependencies
         id: install_dependencies
@@ -105,7 +105,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - name: Download build artifacts
         id: download_build_artifacts
@@ -177,6 +177,7 @@ jobs:
         env:
           NPM_DIST_TAG: latest
           NPM_REGISTRY: registry.npmjs.org
+          NPM_CONFIG_PROVENANCE: "true"
           NPM_TRUSTED_PUBLISHER: "true"
           PUBLIB_DRYRUN: ${{ inputs.dry_run }}
         run: npx '-p' 'publib@latest' 'publib-npm'
@@ -200,7 +201,7 @@ jobs:
           java-version: "11"
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - name: Download build artifacts
         id: download_build_artifacts
@@ -255,7 +256,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - uses: actions/setup-python@v7.1.0
         with:
@@ -308,7 +309,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - uses: actions/setup-dotnet@v6.1.0
         with:
@@ -362,7 +363,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - uses: actions/setup-go@v7.1.0
         with:

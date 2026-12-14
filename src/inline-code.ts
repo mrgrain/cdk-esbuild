@@ -1,9 +1,12 @@
 import { Lazy, Stack } from 'aws-cdk-lib';
-import { CodeConfig, InlineCode } from 'aws-cdk-lib/aws-lambda';
-import { Construct, Node } from 'constructs';
-import { TransformOptions, Loader } from './esbuild-types';
+import type { CodeConfig } from 'aws-cdk-lib/aws-lambda';
+import { InlineCode } from 'aws-cdk-lib/aws-lambda';
+import type { Construct } from 'constructs';
+import { Node } from 'constructs';
+import type { TransformOptions, Loader } from './esbuild-types';
 import { defaultPlatformProps, isEsbuildError } from './private/utils';
-import { EsbuildProvider, ITransformProvider } from './provider';
+import type { ITransformProvider } from './provider';
+import { EsbuildProvider } from './provider';
 
 /**
  * @stability stable

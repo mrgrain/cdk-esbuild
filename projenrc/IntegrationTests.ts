@@ -1,6 +1,7 @@
 import { readdirSync } from 'fs';
 import { basename, join } from 'path';
-import { Component, JsonPatch, awscdk, github } from 'projen';
+import type { awscdk } from 'projen';
+import { Component, JsonPatch, github } from 'projen';
 import { GoDotMod } from './GoDotMod';
 import { Pipenv } from './Pipenv';
 

@@ -1,14 +1,17 @@
 import { existsSync, mkdirSync, rmSync } from 'fs';
 import { join, normalize, relative, resolve, posix, isAbsolute } from 'path';
-import {
+import type {
   BundlingOptions,
-  DockerImage,
-  FileSystem,
   ILocalBundling,
 } from 'aws-cdk-lib';
-import { BuildOptions } from './esbuild-types';
+import {
+  DockerImage,
+  FileSystem,
+} from 'aws-cdk-lib';
+import type { BuildOptions } from './esbuild-types';
 import { isEsbuildError } from './private/utils';
-import { EsbuildProvider, IBuildProvider } from './provider';
+import type { IBuildProvider } from './provider';
+import { EsbuildProvider } from './provider';
 
 /**
  * A path or list or map of paths to the entry points of your code.

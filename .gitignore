@@ -47,7 +47,6 @@ junit.xml
 /dist/changelog.md
 /dist/version.txt
 !/.github/workflows/release.yml
-!/.github/workflows/upgrade-v5.yml
 !/.github/pull_request_template.md
 !/test/
 !/tsconfig.json
@@ -59,9 +58,10 @@ junit.xml
 !/projenrc/tsconfig.json
 .jsii
 !/API.md
-!/VERSIONS.md
 !/.nvmrc
 !/.node-version
+!/.github/workflows/upgrade-v5.yml
+!/VERSIONS.md
 cdk-integ.out.*
 !/Pipfile
 !/go.mod

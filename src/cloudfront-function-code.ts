@@ -3,9 +3,10 @@ import * as os from 'os';
 import * as path from 'path';
 import { FunctionCode } from 'aws-cdk-lib/aws-cloudfront';
 import { EsbuildBundler } from './bundler';
-import { BuildOptions } from './esbuild-types';
-import { TransformerProps } from './inline-code';
-import { EsbuildProvider, IBuildProvider, ProviderTransformOptions } from './provider';
+import type { BuildOptions } from './esbuild-types';
+import type { TransformerProps } from './inline-code';
+import type { IBuildProvider, ProviderTransformOptions } from './provider';
+import { EsbuildProvider } from './provider';
 
 /**
  * CloudFront Functions JavaScript runtime environment version.
