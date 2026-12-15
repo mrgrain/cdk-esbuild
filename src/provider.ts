@@ -26,6 +26,11 @@ export interface IBuildProvider {
    * It MUST implement any output options to integrate correctly and MAY use any other options.
    * On failure, it SHOULD print any warnings & errors to stderr and throw a `BuildFailure` to inform the bundler.
    *
+   * To support bundle caching, return esbuild's build result.
+   * When caching is enabled, the bundler sets `metafile: true` and reads the input files from the returned `metafile`.
+   * If nothing is returned, the bundle is not cached.
+   * This only works for providers implemented in TypeScript or JavaScript.
+   *
    * @throws `esbuild.BuildFailure`
    */
   buildSync(options: ProviderBuildOptions): void;
@@ -145,7 +150,7 @@ export class EsbuildProvider implements IBuildProvider, ITransformProvider {
     const esbuild = this.require(this.esbuildModulePath);
     const buildFn = this.withEsbuildBinaryPath(esbuild.buildSync, this.esbuildBinaryPath);
 
-    buildFn(options);
+    return buildFn(options);
   }
 
   public transformSync(input: string, options?: ProviderTransformOptions): string {
@@ -153,6 +158,13 @@ export class EsbuildProvider implements IBuildProvider, ITransformProvider {
     const transformFn = this.withEsbuildBinaryPath(esbuild.transformSync, this.esbuildBinaryPath);
 
     return transformFn(input, options).code;
+  }
+
+  /**
+   * The version of the esbuild module used by this provider.
+   */
+  public esbuildVersion(): string | undefined {
+    return (this.require(this.esbuildModulePath) as { version?: string }).version;
   }
 
   /**

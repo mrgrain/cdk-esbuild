@@ -3866,6 +3866,9 @@ const typeScriptAssetProps: TypeScriptAssetProps = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.buildProvider">buildProvider</a></code> | <code><a href="#@mrgrain/cdk-esbuild.IBuildProvider">IBuildProvider</a></code> | The esbuild Build API implementation to be used. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.copyDir">copyDir</a></code> | <code>string \| string[] \| {[ key: string ]: string \| string[]}</code> | Copy additional files to the code [asset staging directory](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.AssetStaging.html#absolutestagedpath), before the build runs. Files copied like this will be overwritten by esbuild if they share the same name as any of the outputs. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.assetHash">assetHash</a></code> | <code>string</code> | A hash of this asset, which is available at construction time. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.cache">cache</a></code> | <code>boolean</code> | Reuse the bundle from a previous synth if none of its input files have changed. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.cacheInputs">cacheInputs</a></code> | <code>string[]</code> | Additional files that invalidate the cached bundle when they change. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.cacheKey">cacheKey</a></code> | <code>string</code> | A custom value that invalidates the cached bundle when it changes. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.entryPoints">entryPoints</a></code> | <code>string \| string[] \| {[ key: string ]: string}</code> | A path or list or map of paths to the entry points of your code. |
 
 ---
@@ -3955,6 +3958,64 @@ Defaults to a hash of all files in the resulting bundle.
 
 ---
 
+##### `cache`<sup>Optional</sup> <a name="cache" id="@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.cache"></a>
+
+```typescript
+public readonly cache: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Reuse the bundle from a previous synth if none of its input files have changed.
+
+The previous bundle is read from the output directory of the cloud assembly.
+With caching on, the output directory must be trusted as much as your source code,
+because a previous bundle in it is deployed as is.
+It is reused if the input files reported by esbuild, `cacheInputs`, entry points, build options,
+`copyDir` sources and, for `EsbuildProvider`, the esbuild version are all unchanged.
+New files that change which file an import resolves to are not detected.
+
+---
+
+##### `cacheInputs`<sup>Optional</sup> <a name="cacheInputs" id="@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.cacheInputs"></a>
+
+```typescript
+public readonly cacheInputs: string[];
+```
+
+- *Type:* string[]
+- *Default:* only the input files reported by esbuild
+
+Additional files that invalidate the cached bundle when they change.
+
+Use this for files that affect the bundle but are not reported by esbuild as inputs,
+for example `tsconfig.json`, `package.json` or a lockfile.
+Relative paths are resolved from `buildOptions.absWorkingDir`.
+Files that don't exist are recorded as missing, so creating them later also invalidates the cache.
+
+`buildOptions.tsconfig` is always included if set.
+Only used if `cache` is `true`.
+
+---
+
+##### `cacheKey`<sup>Optional</sup> <a name="cacheKey" id="@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.cacheKey"></a>
+
+```typescript
+public readonly cacheKey: string;
+```
+
+- *Type:* string
+- *Default:* no custom value
+
+A custom value that invalidates the cached bundle when it changes.
+
+Use this for anything else that affects the bundle,
+for example an environment variable your build reads or a version of your own build setup.
+Only used if `cache` is `true`.
+
+---
+
 ##### `entryPoints`<sup>Required</sup> <a name="entryPoints" id="@mrgrain/cdk-esbuild.TypeScriptAssetProps.property.entryPoints"></a>
 
 ```typescript
@@ -3996,6 +4057,9 @@ const typeScriptCodeProps: TypeScriptCodeProps = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.buildProvider">buildProvider</a></code> | <code><a href="#@mrgrain/cdk-esbuild.IBuildProvider">IBuildProvider</a></code> | The esbuild Build API implementation to be used. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.copyDir">copyDir</a></code> | <code>string \| string[] \| {[ key: string ]: string \| string[]}</code> | Copy additional files to the code [asset staging directory](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.AssetStaging.html#absolutestagedpath), before the build runs. Files copied like this will be overwritten by esbuild if they share the same name as any of the outputs. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.assetHash">assetHash</a></code> | <code>string</code> | A hash of this asset, which is available at construction time. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.cache">cache</a></code> | <code>boolean</code> | Reuse the bundle from a previous synth if none of its input files have changed. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.cacheInputs">cacheInputs</a></code> | <code>string[]</code> | Additional files that invalidate the cached bundle when they change. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.cacheKey">cacheKey</a></code> | <code>string</code> | A custom value that invalidates the cached bundle when it changes. |
 
 ---
 
@@ -4084,6 +4148,64 @@ Defaults to a hash of all files in the resulting bundle.
 
 ---
 
+##### `cache`<sup>Optional</sup> <a name="cache" id="@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.cache"></a>
+
+```typescript
+public readonly cache: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Reuse the bundle from a previous synth if none of its input files have changed.
+
+The previous bundle is read from the output directory of the cloud assembly.
+With caching on, the output directory must be trusted as much as your source code,
+because a previous bundle in it is deployed as is.
+It is reused if the input files reported by esbuild, `cacheInputs`, entry points, build options,
+`copyDir` sources and, for `EsbuildProvider`, the esbuild version are all unchanged.
+New files that change which file an import resolves to are not detected.
+
+---
+
+##### `cacheInputs`<sup>Optional</sup> <a name="cacheInputs" id="@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.cacheInputs"></a>
+
+```typescript
+public readonly cacheInputs: string[];
+```
+
+- *Type:* string[]
+- *Default:* only the input files reported by esbuild
+
+Additional files that invalidate the cached bundle when they change.
+
+Use this for files that affect the bundle but are not reported by esbuild as inputs,
+for example `tsconfig.json`, `package.json` or a lockfile.
+Relative paths are resolved from `buildOptions.absWorkingDir`.
+Files that don't exist are recorded as missing, so creating them later also invalidates the cache.
+
+`buildOptions.tsconfig` is always included if set.
+Only used if `cache` is `true`.
+
+---
+
+##### `cacheKey`<sup>Optional</sup> <a name="cacheKey" id="@mrgrain/cdk-esbuild.TypeScriptCodeProps.property.cacheKey"></a>
+
+```typescript
+public readonly cacheKey: string;
+```
+
+- *Type:* string
+- *Default:* no custom value
+
+A custom value that invalidates the cached bundle when it changes.
+
+Use this for anything else that affects the bundle,
+for example an environment variable your build reads or a version of your own build setup.
+Only used if `cache` is `true`.
+
+---
+
 ### TypeScriptSourceProps <a name="TypeScriptSourceProps" id="@mrgrain/cdk-esbuild.TypeScriptSourceProps"></a>
 
 #### Initializer <a name="Initializer" id="@mrgrain/cdk-esbuild.TypeScriptSourceProps.Initializer"></a>
@@ -4102,6 +4224,9 @@ const typeScriptSourceProps: TypeScriptSourceProps = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.buildProvider">buildProvider</a></code> | <code><a href="#@mrgrain/cdk-esbuild.IBuildProvider">IBuildProvider</a></code> | The esbuild Build API implementation to be used. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.copyDir">copyDir</a></code> | <code>string \| string[] \| {[ key: string ]: string \| string[]}</code> | Copy additional files to the code [asset staging directory](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.AssetStaging.html#absolutestagedpath), before the build runs. Files copied like this will be overwritten by esbuild if they share the same name as any of the outputs. |
 | <code><a href="#@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.assetHash">assetHash</a></code> | <code>string</code> | A hash of this asset, which is available at construction time. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.cache">cache</a></code> | <code>boolean</code> | Reuse the bundle from a previous synth if none of its input files have changed. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.cacheInputs">cacheInputs</a></code> | <code>string[]</code> | Additional files that invalidate the cached bundle when they change. |
+| <code><a href="#@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.cacheKey">cacheKey</a></code> | <code>string</code> | A custom value that invalidates the cached bundle when it changes. |
 
 ---
 
@@ -4187,6 +4312,64 @@ A hash of this asset, which is available at construction time.
 As this is a plain string, it can be used in construct IDs in order to enforce creation of a new resource when the content hash has changed.
 
 Defaults to a hash of all files in the resulting bundle.
+
+---
+
+##### `cache`<sup>Optional</sup> <a name="cache" id="@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.cache"></a>
+
+```typescript
+public readonly cache: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Reuse the bundle from a previous synth if none of its input files have changed.
+
+The previous bundle is read from the output directory of the cloud assembly.
+With caching on, the output directory must be trusted as much as your source code,
+because a previous bundle in it is deployed as is.
+It is reused if the input files reported by esbuild, `cacheInputs`, entry points, build options,
+`copyDir` sources and, for `EsbuildProvider`, the esbuild version are all unchanged.
+New files that change which file an import resolves to are not detected.
+
+---
+
+##### `cacheInputs`<sup>Optional</sup> <a name="cacheInputs" id="@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.cacheInputs"></a>
+
+```typescript
+public readonly cacheInputs: string[];
+```
+
+- *Type:* string[]
+- *Default:* only the input files reported by esbuild
+
+Additional files that invalidate the cached bundle when they change.
+
+Use this for files that affect the bundle but are not reported by esbuild as inputs,
+for example `tsconfig.json`, `package.json` or a lockfile.
+Relative paths are resolved from `buildOptions.absWorkingDir`.
+Files that don't exist are recorded as missing, so creating them later also invalidates the cache.
+
+`buildOptions.tsconfig` is always included if set.
+Only used if `cache` is `true`.
+
+---
+
+##### `cacheKey`<sup>Optional</sup> <a name="cacheKey" id="@mrgrain/cdk-esbuild.TypeScriptSourceProps.property.cacheKey"></a>
+
+```typescript
+public readonly cacheKey: string;
+```
+
+- *Type:* string
+- *Default:* no custom value
+
+A custom value that invalidates the cached bundle when it changes.
+
+Use this for anything else that affects the bundle,
+for example an environment variable your build reads or a version of your own build setup.
+Only used if `cache` is `true`.
 
 ---
 
@@ -4380,6 +4563,7 @@ Props to change the behavior of the bundler.
 | <code><a href="#@mrgrain/cdk-esbuild.EsbuildBundler.property.image">image</a></code> | <code>aws-cdk-lib.DockerImage</code> | *No description.* |
 | <code><a href="#@mrgrain/cdk-esbuild.EsbuildBundler.property.local">local</a></code> | <code>aws-cdk-lib.ILocalBundling</code> | Implementation of `ILocalBundling` interface, responsible for calling esbuild functions. |
 | <code><a href="#@mrgrain/cdk-esbuild.EsbuildBundler.property.props">props</a></code> | <code><a href="#@mrgrain/cdk-esbuild.BundlerProps">BundlerProps</a></code> | Props to change the behavior of the bundler. |
+| <code><a href="#@mrgrain/cdk-esbuild.EsbuildBundler.property.inputFiles">inputFiles</a></code> | <code>{[ key: string ]: string}</code> | A map of input file paths to their SHA-256 hashes, detected from the esbuild metafile output. |
 
 ---
 
@@ -4442,6 +4626,20 @@ Props to change the behavior of the bundler.
 
 ---
 
+##### `inputFiles`<sup>Optional</sup> <a name="inputFiles" id="@mrgrain/cdk-esbuild.EsbuildBundler.property.inputFiles"></a>
+
+```typescript
+public readonly inputFiles: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+
+A map of input file paths to their SHA-256 hashes, detected from the esbuild metafile output.
+
+Only available after bundling has occurred.
+
+---
+
 
 ### EsbuildProvider <a name="EsbuildProvider" id="@mrgrain/cdk-esbuild.EsbuildProvider"></a>
 
@@ -4474,6 +4672,7 @@ new EsbuildProvider(props?: EsbuildProviderProps)
 | **Name** | **Description** |
 | --- | --- |
 | <code><a href="#@mrgrain/cdk-esbuild.EsbuildProvider.buildSync">buildSync</a></code> | A method implementing the code build. |
+| <code><a href="#@mrgrain/cdk-esbuild.EsbuildProvider.esbuildVersion">esbuildVersion</a></code> | The version of the esbuild module used by this provider. |
 | <code><a href="#@mrgrain/cdk-esbuild.EsbuildProvider.transformSync">transformSync</a></code> | A method implementing the inline code transformation. |
 
 ---
@@ -4491,11 +4690,24 @@ During synth time, the method will receive all computed `BuildOptions` from the 
 It MUST implement any output options to integrate correctly and MAY use any other options.
 On failure, it SHOULD print any warnings & errors to stderr and throw a `BuildFailure` to inform the bundler.
 
+To support bundle caching, return esbuild's build result.
+When caching is enabled, the bundler sets `metafile: true` and reads the input files from the returned `metafile`.
+If nothing is returned, the bundle is not cached.
+This only works for providers implemented in TypeScript or JavaScript.
+
 ###### `options`<sup>Required</sup> <a name="options" id="@mrgrain/cdk-esbuild.EsbuildProvider.buildSync.parameter.options"></a>
 
 - *Type:* <a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions">ProviderBuildOptions</a>
 
 ---
+
+##### `esbuildVersion` <a name="esbuildVersion" id="@mrgrain/cdk-esbuild.EsbuildProvider.esbuildVersion"></a>
+
+```typescript
+public esbuildVersion(): string
+```
+
+The version of the esbuild module used by this provider.
 
 ##### `transformSync` <a name="transformSync" id="@mrgrain/cdk-esbuild.EsbuildProvider.transformSync"></a>
 
@@ -5693,6 +5905,11 @@ During synth time, the method will receive all computed `BuildOptions` from the 
 
 It MUST implement any output options to integrate correctly and MAY use any other options.
 On failure, it SHOULD print any warnings & errors to stderr and throw a `BuildFailure` to inform the bundler.
+
+To support bundle caching, return esbuild's build result.
+When caching is enabled, the bundler sets `metafile: true` and reads the input files from the returned `metafile`.
+If nothing is returned, the bundle is not cached.
+This only works for providers implemented in TypeScript or JavaScript.
 
 ###### `options`<sup>Required</sup> <a name="options" id="@mrgrain/cdk-esbuild.IBuildProvider.buildSync.parameter.options"></a>
 

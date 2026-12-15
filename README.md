@@ -335,6 +335,80 @@ EsbuildProvider.overrideDefaultTransformationProvider(myCustomEsbuildProvider);
 new TypeScriptCode("src/handler.ts");
 ```
 
+### Bundle caching (experimental)
+
+Bundle caching reuses the output of a previous synth when none of the bundled files have changed.
+This can make repeated synths of apps with many functions noticeably faster.
+Caching is off by default.
+
+To turn it on, set `cache: true` on any `TypeScriptCode`, `TypeScriptSource` or `TypeScriptAsset`:
+
+```ts
+const bundledCode = new TypeScriptCode("src/handler.ts", {
+  cache: true,
+});
+```
+
+> **Warning**
+> With caching on, the output directory of your app (usually `cdk.out`) becomes an input to the next synth.
+> A previous bundle in it is deployed as is, if the recorded input files match.
+> Anyone who can change files in the output directory between two synths can change the code you deploy.
+> Only reuse an output directory from a source you trust as much as your source code.
+> For example, don't restore `cdk.out` in CI from a cache that builds of untrusted branches or forks can write to.
+
+When caching is on, `cdk-esbuild` records the hash of every input file esbuild reports for an asset.
+The hashes are stored in a `cdk-esbuild-cache` directory in the output directory of the cloud assembly.
+On the next synth into the same output directory, the asset is copied from the previous build if all of these files are unchanged.
+Otherwise it is bundled again.
+
+esbuild only reports the source files it bundled.
+Files that change how your code is bundled, like `tsconfig.json`, `package.json` or a lockfile, are not included.
+Use `cacheInputs` to add them:
+
+```ts
+const bundledCode = new TypeScriptCode("src/handler.ts", {
+  cache: true,
+  cacheInputs: ["tsconfig.json", "package.json", "package-lock.json"],
+});
+```
+
+Paths are resolved from `buildOptions.absWorkingDir`.
+A file that doesn't exist yet is recorded as missing, so creating it later also invalidates the cache.
+If `buildOptions.tsconfig` is set, that file is always included.
+
+The bundle is also built again when the entry points, build options or `copyDir` sources change.
+For the default `EsbuildProvider`, a different esbuild version has the same effect.
+With a custom build provider, `cdk-esbuild` doesn't know which esbuild version is used.
+
+Use `cacheKey` for anything else that affects your bundle, for example an environment variable your build reads.
+The bundle is built again whenever the value changes:
+
+```ts
+const bundledCode = new TypeScriptCode("src/handler.ts", {
+  cache: true,
+  cacheKey: process.env.STAGE,
+});
+```
+
+Adding a new file can change which file an import resolves to.
+For example, `import "./utils"` picks `utils.ts` over `utils.js` once `utils.ts` exists.
+The cache can't detect this, because esbuild only reports the files it used, not the ones it looked for.
+After a change like this, force a fresh build by setting the `SKIP_CACHE` environment variable.
+Previous bundles are then ignored, but the new bundles are still cached for the next synth.
+Setting `CDK_DEBUG` has the same effect.
+
+```sh
+SKIP_CACHE=1 cdk synth
+```
+
+### Timings
+
+Set the `TIMINGS` environment variable to print how long each bundling step and cache check takes:
+
+```sh
+TIMINGS=1 cdk synth
+```
+
 ### Roadmap & Contributions
 
 [The project's roadmap is available on GitHub.](https://github.com/users/mrgrain/projects/1/views/7)
