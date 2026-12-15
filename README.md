@@ -343,7 +343,7 @@ Caching is off by default.
 
 To turn it on, set `cache: true` on any `TypeScriptCode`, `TypeScriptSource` or `TypeScriptAsset`:
 
-```ts
+```ts fixture=local
 const bundledCode = new TypeScriptCode("src/handler.ts", {
   cache: true,
 });
@@ -365,7 +365,7 @@ esbuild only reports the source files it bundled.
 Files that change how your code is bundled, like `tsconfig.json`, `package.json` or a lockfile, are not included.
 Use `cacheInputs` to add them:
 
-```ts
+```ts fixture=local
 const bundledCode = new TypeScriptCode("src/handler.ts", {
   cache: true,
   cacheInputs: ["tsconfig.json", "package.json", "package-lock.json"],
@@ -383,7 +383,7 @@ With a custom build provider, `cdk-esbuild` doesn't know which esbuild version i
 Use `cacheKey` for anything else that affects your bundle, for example an environment variable your build reads.
 The bundle is built again whenever the value changes:
 
-```ts
+```ts fixture=local
 const bundledCode = new TypeScriptCode("src/handler.ts", {
   cache: true,
   cacheKey: process.env.STAGE,

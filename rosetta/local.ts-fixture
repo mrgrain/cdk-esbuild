@@ -8,4 +8,8 @@ declare class CloudFrontTypeScriptCode {
     static fromInline(code: string, props?: object): cloudfront.FunctionCode;
 }
 
+declare class TypeScriptCode {
+    constructor(entryPoint: string, props?: object);
+}
+
 /// here
