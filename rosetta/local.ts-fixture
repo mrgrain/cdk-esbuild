@@ -1,15 +1,22 @@
-import * as cdk from 'aws-cdk-lib/core';
+import * as cdk from 'aws-cdk-lib';
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+
+// Added in newer versions of aws-cdk-lib than the one this package is built against
+declare module 'aws-cdk-lib/aws-cloudfront' {
+    export class FunctionRuntime {
+        static readonly JS_1_0: FunctionRuntime;
+        static readonly JS_2_0: FunctionRuntime;
+    }
+    export interface FunctionProps {
+        readonly runtime?: FunctionRuntime;
+    }
+}
 
 const stack = new cdk.Stack();
 
 declare class CloudFrontTypeScriptCode {
     static fromFile(entryPoint: string, props?: object): cloudfront.FunctionCode;
     static fromInline(code: string, props?: object): cloudfront.FunctionCode;
-}
-
-declare class TypeScriptCode {
-    constructor(entryPoint: string, props?: object);
 }
 
 /// here
