@@ -421,9 +421,10 @@ jobs:
       - name: Install dependencies
         id: install_dependencies
         run: npm ci
-      - id: auto_03e4de77
+      - id: auto_f757d81d
         run: |-
-          npx npm-check-updates@22 --upgrade --target=latest --dep=dev,peer --filter=aws-cdk-lib,constructs
+          npx npm-check-updates@22 --upgrade --target=latest --dep=dev --filter=aws-cdk-lib,constructs
+          npx npm-check-updates@22 --upgrade --target=latest --dep=peer --filter=aws-cdk-lib,constructs
           npm install
           npx projen compile
           npx projen test

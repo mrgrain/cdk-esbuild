@@ -122,7 +122,7 @@ const project = new ConstructProject({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@^0.7.0',
+    'mrpj@^0.7.1',
   ],
 
   // No exports map, it would block deep imports that users might rely on
