@@ -2,8 +2,8 @@ github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAw
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/aws/aws-cdk-go/awscdk/v2 v2.239.0 h1:ofm3GtJ4n+Tw4X/5VhvlhQzGj+I/wBzFwk/Wl0eHi3w=
 github.com/aws/aws-cdk-go/awscdk/v2 v2.239.0/go.mod h1:FBrSV7OjUy86d1J77UCSebD2aubtYV87GkvSuWIlR1w=
-github.com/aws/aws-cdk-go/awscdkintegtestsalpha/v2 v2.84.0-alpha.0 h1:XFy+vz0VPbrShC2fF3GrDUungS80tXA6O43vyufQStw=
-github.com/aws/aws-cdk-go/awscdkintegtestsalpha/v2 v2.84.0-alpha.0/go.mod h1:vklLYbS3JZ5RXSJz55RPAfTlL+eZZIrpdakFogmmCZM=
+github.com/aws/aws-cdk-go/awscdkintegtestsalpha/v2 v2.239.0-alpha.0 h1:GTIQimk4Cn3Ny0qOYVQ5LA0CmceWKASJ82HuSErswzM=
+github.com/aws/aws-cdk-go/awscdkintegtestsalpha/v2 v2.239.0-alpha.0/go.mod h1:tk/Ah2JWttc/v5v5+IUudi0Z/LJBwywi4Gu48psMWJU=
 github.com/aws/constructs-go/constructs/v10 v10.5.0 h1:wNCY5N9r60+bkRyiZz/KFzB8ksHbgAXybLI+8kYwbis=
 github.com/aws/constructs-go/constructs/v10 v10.5.0/go.mod h1:ZvLfkgiTKlbQhPYkZhWk+hPkevdX55ZeXQ2XqfC3xTw=
 github.com/aws/jsii-runtime-go v1.143.0 h1:vkE6TgcFy1RseVQ7CjJJJ2hMOr5pEIz+scv6DKnLOIE=

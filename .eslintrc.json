@@ -215,7 +215,9 @@
   "overrides": [
     {
       "files": [
-        "test/**"
+        "test/**",
+        "projenrc/**",
+        ".projenrc.ts"
       ],
       "rules": {
         "no-console": "off"
