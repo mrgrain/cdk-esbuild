@@ -1,33 +1,32 @@
-import type { IConstruct } from 'constructs';
 import type { FileBaseOptions, Project as ProjenProject, Task } from 'projen';
-import { Component, FileBase, javascript } from 'projen';
+import { FileBase, javascript } from 'projen';
 import type { SourceFile } from 'ts-morph';
 import { Project } from 'ts-morph';
 
 interface TypeScriptSourceFileOptions extends Omit<FileBaseOptions, 'readonly'> {
   source: string;
   transformer?: (sourcefile: SourceFile) => void;
-  format?: boolean;
-  marker?: boolean;
 }
 
+/**
+ * A TypeScript file generated from another TypeScript file, optionally transformed with ts-morph.
+ * The result is formatted with eslint.
+ */
 export class TypeScriptSourceFile extends FileBase {
-  public readonly options: TypeScriptSourceFileOptions;
-  private readonly task: Task;
+  private readonly lintTask: Task;
 
-  constructor(project: ProjenProject, filePath: string, options: TypeScriptSourceFileOptions) {
+  constructor(project: ProjenProject, filePath: string, private readonly options: TypeScriptSourceFileOptions) {
     super(project, filePath, { ...options, readonly: false });
 
-    this.options = {
-      format: true,
-      marker: true,
-      ...options,
-    };
+    this.lintTask = project.tasks.tryFind('lint:ts') ?? project.addTask('lint:ts', {
+      exec: 'npx eslint --ext .ts --fix $@',
+      receiveArgs: true,
+      env: {
+        ESLINT_USE_FLAT_CONFIG: 'false',
+      },
+    });
 
-    this.task = TypeScriptSourceFileLinter.singleton(project).task;
-
-    const eslint = javascript.Eslint.of(project);
-    eslint?.addOverride({
+    javascript.Eslint.of(project)?.addOverride({
       files: [filePath],
       rules: {
         '@stylistic/max-len': 'off',
@@ -36,54 +35,19 @@ export class TypeScriptSourceFile extends FileBase {
   }
 
   protected synthesizeContent(): string {
-    const tsProject = new Project({
-      tsConfigFilePath: 'tsconfig.json',
-      skipAddingFilesFromTsConfig: true,
-    });
+    const sourceFile = new Project().addSourceFileAtPath(this.options.source);
+    this.options.transformer?.(sourceFile);
 
-    const sourceFile = tsProject.addSourceFileAtPath(this.options.source);
-
-    if (this.options.transformer) {
-      this.options.transformer(sourceFile);
-    }
-
-    return [
-      ...(this.options.marker ? [`// ${this.marker}`] : []),
-      '',
-      sourceFile.getFullText(),
-    ].join('\n');
+    return [`// ${this.marker}`, '', sourceFile.getFullText()].join('\n');
   }
 
   public postSynthesize() {
     super.postSynthesize();
 
     try {
-      this.project.tasks.runTask(this.task.name, [this.absolutePath]);
+      this.project.tasks.runTask(this.lintTask.name, [this.absolutePath]);
     } catch (error: any) {
-      const msg = error.stdout?.toString() ?? error.message;
-      throw Error(msg);
+      throw Error(error.stdout?.toString() ?? error.message);
     }
-  }
-}
-
-export class TypeScriptSourceFileLinter extends Component {
-  public readonly task: Task;
-
-  public static singleton(scope: IConstruct): TypeScriptSourceFileLinter {
-    const root = scope.node.root;
-    return (root.node.findAll().find((c) => c instanceof TypeScriptSourceFileLinter) ??
-      new TypeScriptSourceFileLinter(root)) as TypeScriptSourceFileLinter;
-  }
-
-  private constructor(scope: IConstruct) {
-    super(scope, 'TypeScriptSourceFileLinter');
-
-    this.task = this.project.addTask('lint:ts', {
-      exec: 'npx eslint --ext .ts --fix $@',
-      receiveArgs: true,
-      env: {
-        ESLINT_USE_FLAT_CONFIG: 'false',
-      },
-    });
   }
 }

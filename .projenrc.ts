@@ -264,20 +264,18 @@ new TypeScriptSourceFile(project, 'src/esbuild-types.ts', {
   source: 'node_modules/esbuild/lib/main.d.ts',
   editGitignore: false,
   transformer: (esbuildTypes: SourceFile) => {
-    const readonlyInterface = (name: string) => {
-      esbuildTypes.getInterface(name)?.getProperties().forEach(property => property.setIsReadonly(true));
-    };
+    const property = (interfaceName: string, propertyName: string) =>
+      esbuildTypes.getInterface(interfaceName)?.getProperty(propertyName);
 
-    const removeFromInterface = (name: string, properties: string[]) => {
-      const interfaceDeclaration = esbuildTypes.getInterface(name);
-      properties.forEach(property => interfaceDeclaration?.getProperty(property)?.remove());
-    };
-
-    ['CommonOptions', 'BuildOptions', 'TransformOptions', 'OutputFile'].forEach(readonlyInterface);
-    removeFromInterface('BuildOptions', ['entryPoints', 'stdin', 'plugins']);
-    esbuildTypes.getInterface('CommonOptions')?.getProperty('mangleProps')?.setType('any');
-    esbuildTypes.getInterface('CommonOptions')?.getProperty('reserveProps')?.setType('any');
-    esbuildTypes.getInterface('InitializeOptions')?.getProperty('wasmModule')?.setType('any');
+    for (const name of ['CommonOptions', 'BuildOptions', 'TransformOptions', 'OutputFile']) {
+      esbuildTypes.getInterface(name)?.getProperties().forEach(p => p.setIsReadonly(true));
+    }
+    for (const name of ['entryPoints', 'stdin', 'plugins']) {
+      property('BuildOptions', name)?.remove();
+    }
+    property('CommonOptions', 'mangleProps')?.setType('any');
+    property('CommonOptions', 'reserveProps')?.setType('any');
+    property('InitializeOptions', 'wasmModule')?.setType('any');
 
     const compileOptions = esbuildTypes.addInterface({
       name: 'CompilerOptions',
@@ -305,9 +303,7 @@ new TypeScriptSourceFile(project, 'src/esbuild-types.ts', {
       })),
     });
 
-    esbuildTypes
-      ?.getInterface('TsconfigRaw')
-      ?.getProperty('compilerOptions')
+    property('TsconfigRaw', 'compilerOptions')
       ?.setType(compileOptions.getName())
       ?.setIsReadonly(true);
   },
