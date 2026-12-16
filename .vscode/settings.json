@@ -1,17 +1,19 @@
 {
+  "eslint.format.enable": true,
+  "[typescript]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
+  "[javascript]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+  },
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "eslint.format.enable": true,
   "jest.autoRun": "off",
   "jest.jestCommandLine": "./node_modules/.bin/jest",
   "svg.preview.background": "dark-transparent",
   "python.formatting.provider": "black",
-  "[javascript]": {
-    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-  },
-  "[typescript]": {
-    "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-  },
   "[svg]": {
     "editor.defaultFormatter": "jock.svg"
   },

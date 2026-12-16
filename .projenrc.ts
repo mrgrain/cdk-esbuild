@@ -2,7 +2,6 @@ import { components, ConstructProject } from 'mrpj';
 import { github, vscode } from 'projen';
 import type { SourceFile } from 'ts-morph';
 import { StableReleases, TypeScriptSourceFile, WordmarkReadme } from './projenrc';
-import { IntegrationTests } from './projenrc/IntegrationTests';
 import { Esbuild } from './src/private/esbuild-source';
 
 const stableReleases = new StableReleases('v5', {
@@ -79,15 +78,25 @@ const project = new ConstructProject({
     },
   },
 
+  // Integration tests
+  integrationTests: {
+    python: {
+      cdkVersion: '2.84.0',
+    },
+    go: {
+      goVersion: '1.26.0',
+      cdkVersion: '2.239.0',
+    },
+  },
+  testLatestPeerDependencies: true,
+
   // Release
   release: true,
   publishToPypi: {
-    trustedPublishing: true,
     distName: 'mrgrain.cdk-esbuild',
     module: 'mrgrain.cdk_esbuild',
   },
   publishToNuget: {
-    trustedPublishing: true,
     dotNetNamespace: 'Mrgrain.CdkEsbuild',
     packageId: 'Mrgrain.CdkEsbuild',
     iconUrl: 'https://raw.githubusercontent.com/mrgrain/cdk-esbuild/main/images/logo.png',
@@ -113,8 +122,11 @@ const project = new ConstructProject({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@^0.6.0',
+    'mrpj@^0.7.0',
   ],
+
+  // No exports map, it would block deep imports that users might rely on
+  exportMap: false,
 
   // Ignore files
   gitignore: [
@@ -136,13 +148,8 @@ const project = new ConstructProject({
       'cdk.out',
       '.cdk.staging',
       '/examples',
-      'PUBLISHING.md',
       '.vscode',
       '/images',
-      'API.md',
-      'CHANGELOG.md',
-      'CONTRIBUTING.md',
-      'SECURITY.md',
     ],
   },
 
@@ -151,84 +158,35 @@ const project = new ConstructProject({
 });
 stableReleases.bind(project);
 
-// No exports map, it would block deep imports that users might rely on
-project.package.file.addDeletionOverride('exports');
-
 // Go does not compile when using older versions with the current constructs requirement
 // @TODO remove when releasing v6 and upping the minium CDK requirement
 project.tasks.tryFind('package:go')?.env('JSII_BUILD_GO', '0');
 
-// setup integration tests
-new IntegrationTests(project, {
-  python: {
-    cdkVersion: '2.84.0',
-  },
-  go: {
-    goVersion: '1.26.0',
-    cdkVersion: '2.239.0',
-  },
-});
-
-
-// test against latest versions
-project.buildWorkflow?.addPostBuildJobCommands('test-latest-versions', [
-  'npx npm-check-updates -u "/^(@aws-cdk|aws-cdk|constructs)/"',
-  project.package.installAndUpdateLockfileCommand,
-  project.runTaskCommand(project.compileTask),
-  project.runTaskCommand(project.testTask),
-], {
-  checkoutRepo: true,
-  installDeps: true,
-  runsOn: ['ubuntu-latest'],
-  tools: {
-    node: { version: '22.x' },
-  },
-});
-
-
 // jsii rosetta
-project.package.addField('jsiiRosetta', {
-  strict: true,
-  exampleDependencies: {
-    '@types/node': '^20',
-  },
+project.package.file.addOverride('jsiiRosetta.exampleDependencies', {
+  '@types/node': '^20',
 });
-const rosetta = project.addTask('rosetta', { exec: 'jsii-rosetta extract' });
-project.tasks.tryFind('post-compile')?.prependSpawn(rosetta);
-project.addGitIgnore('.jsii.tabl.json');
-project.addPackageIgnore('.jsii.tabl.json');
-project.addPackageIgnore('/rosetta/');
 
 // Wordmark images in README
 new WordmarkReadme(project, { altText: 'cdk-esbuild' });
 
 // eslint
 project.eslint?.addRules({
-  'no-console': 'error',
   '@typescript-eslint/member-ordering': 'off',
-});
-project.eslint?.addOverride({
-  files: ['test/**'],
-  rules: {
-    'no-console': 'off',
-  },
 });
 project.eslint?.addIgnorePattern('examples/');
 
 
 // VSCode config
-const editor = new vscode.VsCode(project);
-editor.extensions.addRecommendations('dbaeumer.vscode-eslint', 'orta.vscode-jest');
+const editor = project.vscode!;
 editor.settings.addSettings({
   'editor.formatOnSave': true,
   'editor.defaultFormatter': 'esbenp.prettier-vscode',
-  'eslint.format.enable': true,
   'jest.autoRun': 'off',
   'jest.jestCommandLine': './node_modules/.bin/jest',
   'svg.preview.background': 'dark-transparent',
   'python.formatting.provider': 'black',
 });
-editor.settings.addSettings({ 'editor.defaultFormatter': 'dbaeumer.vscode-eslint' }, ['javascript', 'typescript']);
 editor.settings.addSetting('editor.defaultFormatter', 'jock.svg', 'svg');
 editor.launchConfiguration.addConfiguration(
   {

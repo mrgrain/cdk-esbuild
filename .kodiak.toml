@@ -2,6 +2,10 @@
 
 version = 1
 
+[approve]
+auto_approve_usernames = [ "projen-builder", "dependabot" ]
+auto_approve_labels = [ "auto-approve" ]
+
 [merge]
 require_automerge_label = false
 method = "squash"

@@ -39,7 +39,7 @@ jobs:
           pipenv lock
       - uses: actions/setup-go@v7.1.0
         with:
-          go-version: 1.26.0
+          go-version: ^1.26.0
       - name: Update go.mod
         run: |-
           npx projen package:go
@@ -318,25 +318,36 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: 3.x
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
       - name: Download build artifacts
         id: download_build_artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           path: dist
+      - name: Restore build artifact permissions
+        id: restore_build_artifact_permissions
+        run: cd dist && setfacl --restore=permissions-backup.acl
+        continue-on-error: true
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          path: .repo
+      - name: Move build artifacts
+        id: move_build_artifacts
+        run: mv dist .repo/
       - name: Install dependencies
         id: install_dependencies
         run: npm ci
-      - id: auto_88784d4e
+        working-directory: .repo
+      - name: Run integration tests
+        id: run_integration_tests
         run: |-
           pip install pipenv
           npx projen integ:python
+        working-directory: .repo
   integ-go:
     needs: build
     runs-on: ubuntu-latest
@@ -352,24 +363,35 @@ jobs:
         with:
           go-version: ^1.26.0
           cache: false
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          repository: ${{ github.event.pull_request.head.repo.full_name }}
       - name: Download build artifacts
         id: download_build_artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           path: dist
+      - name: Restore build artifact permissions
+        id: restore_build_artifact_permissions
+        run: cd dist && setfacl --restore=permissions-backup.acl
+        continue-on-error: true
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          path: .repo
+      - name: Move build artifacts
+        id: move_build_artifacts
+        run: mv dist .repo/
       - name: Install dependencies
         id: install_dependencies
         run: npm ci
-      - id: auto_625c2575
+        working-directory: .repo
+      - name: Run integration tests
+        id: run_integration_tests
         run: npx projen integ:go
-  test-latest-versions:
+        working-directory: .repo
+  test-latest-peer-deps:
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -378,7 +400,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 22.x
+          node-version: "22"
           package-manager-cache: false
       - name: Download build artifacts
         id: download_build_artifacts
@@ -399,9 +421,9 @@ jobs:
       - name: Install dependencies
         id: install_dependencies
         run: npm ci
-      - id: auto_5fae31f8
+      - id: auto_03e4de77
         run: |-
-          npx npm-check-updates -u "/^(@aws-cdk|aws-cdk|constructs)/"
+          npx npm-check-updates@22 --upgrade --target=latest --dep=dev,peer --filter=aws-cdk-lib,constructs
           npm install
           npx projen compile
           npx projen test
