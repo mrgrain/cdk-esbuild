@@ -1,10 +1,11 @@
-import { resolve } from 'path';
+import { existsSync, readdirSync, readFileSync } from 'fs';
+import { join, resolve } from 'path';
 import {
   Canary,
   Runtime as SyntheticsRuntime,
   Test,
 } from '@aws-cdk/aws-synthetics-alpha';
-import { Stack } from 'aws-cdk-lib';
+import { App, Stack, Stage } from 'aws-cdk-lib';
 import { Function, Runtime as LambdaRuntime } from 'aws-cdk-lib/aws-lambda';
 import { TypeScriptCode } from '../src/code';
 import { EsbuildProvider } from '../src/provider';
@@ -217,5 +218,59 @@ describe('multiple Code in the same scope', () => {
 
     codeOne.bind(stack);
     codeTwo.bind(stack);
+  });
+});
+
+describe('bundle cache', () => {
+  const readCacheFiles = (stack: Stack) => {
+    const dir = join(Stage.of(stack)!.outdir, 'cdk-esbuild-cache');
+    return existsSync(dir) ? readdirSync(dir).map((file) => JSON.parse(readFileSync(join(dir, file), 'utf-8'))) : [];
+  };
+
+  const addFunction = (stack: Stack, cache?: boolean) => new Function(stack, 'MyFunction', {
+    runtime: LambdaRuntime.NODEJS_14_X,
+    handler: 'index.handler',
+    code: new TypeScriptCode('fixtures/handlers/ts-handler.ts', {
+      buildOptions: { absWorkingDir: resolve(__dirname) },
+      cache,
+    }),
+  });
+
+  it('should not record cache data by default', () => {
+    const stack = new Stack();
+    addFunction(stack);
+
+    expect(readCacheFiles(stack)).toEqual([]);
+  });
+
+  it('should record input files when enabled', () => {
+    const stack = new Stack();
+    addFunction(stack, true);
+
+    const [data] = readCacheFiles(stack);
+    expect(data.assetHash).toBeDefined();
+    expect(data.inputs['fixtures/handlers/ts-handler.ts']).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it('should not write cache data into the cloud assembly manifest', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    addFunction(stack, true);
+
+    const manifest = readFileSync(join(app.synth().directory, 'manifest.json'), 'utf-8');
+    expect(manifest).not.toContain('ts-handler.ts');
+  });
+
+  it('should record the cache file path as metadata', () => {
+    const app = new App();
+    const stack = new Stack(app, 'Stack');
+    addFunction(stack, true);
+
+    const assembly = app.synth();
+    const entry = stack.node.findAll()
+      .flatMap((c) => c.node.metadata)
+      .find((m) => m.type === '@mrgrain/cdk-esbuild:v5:cache');
+    expect(entry?.data).toMatch(/^cdk-esbuild-cache\/[a-f0-9]{64}\.json$/);
+    expect(existsSync(join(assembly.directory, entry?.data))).toBe(true);
   });
 });

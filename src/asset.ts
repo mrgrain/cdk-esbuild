@@ -5,7 +5,9 @@ import type { Construct } from 'constructs';
 import { Node } from 'constructs';
 import type { EntryPoints } from './bundler';
 import { EsbuildBundler } from './bundler';
+import { AssetCache, CachedAssetBundler, configHash, copyDirFiles, hashCacheInputs } from './cached-bundler';
 import type { TypeScriptCodeProps } from './code';
+import { timer } from './private/timer';
 
 
 export interface TypeScriptAssetProps extends TypeScriptCodeProps {
@@ -80,24 +82,58 @@ export class TypeScriptAsset extends S3Asset {
             ),
         );
 
+    // Check if we can reuse a cached bundle
+    const cacheEnabled = props.cache ?? false;
 
     const buildOptions = {
       bundle: true,
       ...options,
       absWorkingDir,
+      // Caching needs the list of input files from the metafile
+      ...(cacheEnabled ? { metafile: true } : {}),
     };
+
+    const cacheInputs = [
+      ...(props.cacheInputs ?? []),
+      ...(buildOptions.tsconfig ? [buildOptions.tsconfig] : []),
+      ...(cacheEnabled ? copyDirFiles(absWorkingDir, props.copyDir) : []),
+    ];
+    const t = timer('cache freshness check');
+    const hash = cacheEnabled ? configHash({
+      entryPoints: relativeEntryPoints,
+      buildOptions,
+      buildProvider: props.buildProvider,
+      copyDir: props.copyDir,
+      cacheKey: props.cacheKey,
+    }) : undefined;
+    const cache = hash ? AssetCache.for(scope, id) : undefined;
+    const isCached = hash && cache?.isFresh(absWorkingDir, hash, cacheInputs) ? cache : undefined;
+    t.stop(!cacheEnabled ? 'disabled' : isCached ? 'fresh' : 'stale');
+    const bundler = isCached
+      ? new CachedAssetBundler(isCached, name)
+      : new EsbuildBundler(relativeEntryPoints, { ...props, buildOptions });
 
     super(scope, id, {
       path: absWorkingDir,
       assetHash,
       assetHashType: assetHash ? AssetHashType.CUSTOM : AssetHashType.OUTPUT,
-      bundling: new EsbuildBundler(
-        relativeEntryPoints,
-        {
-          ...props,
-          buildOptions,
-        },
-      ),
+      bundling: bundler,
     });
+
+    // With an output hash, a changed previous bundle results in a different asset hash
+    if (isCached && !assetHash && this.assetHash !== isCached.bundle.assetHash) {
+      throw new Error(
+        `${name}: The cached bundle in ${isCached.previousOutputDir} has been modified since it was created. ` +
+        'Set SKIP_CACHE=1 to bundle again.',
+      );
+    }
+
+    if (hash && bundler.inputFiles) {
+      AssetCache.save(this, {
+        assetHash: this.assetHash,
+        configHash: hash,
+        inputs: { ...bundler.inputFiles, ...hashCacheInputs(absWorkingDir, cacheInputs) },
+      });
+    }
   }
 }

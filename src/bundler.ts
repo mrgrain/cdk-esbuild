@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, rmSync } from 'fs';
+import { createHash } from 'crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'fs';
 import { join, normalize, relative, resolve, posix, isAbsolute } from 'path';
 import type {
   BundlingOptions,
@@ -9,6 +10,7 @@ import {
   FileSystem,
 } from 'aws-cdk-lib';
 import type { BuildOptions } from './esbuild-types';
+import { timer } from './private/timer';
 import { isEsbuildError } from './private/utils';
 import type { IBuildProvider } from './provider';
 import { EsbuildProvider } from './provider';
@@ -106,6 +108,29 @@ export class EsbuildBundler {
   public readonly local: ILocalBundling;
 
   /**
+   * A map of input file paths to their SHA-256 hashes, detected from the esbuild metafile output.
+   * Only available after bundling has occurred.
+   *
+   * @stability experimental
+   */
+  public get inputFiles(): Record<string, string> | undefined {
+    // Hashed on first access, so builds that don't use the hashes don't pay for them
+    if (this._inputPaths && !this._inputFiles) {
+      const absWorkingDir = this.props?.buildOptions?.absWorkingDir ?? process.cwd();
+      this._inputFiles = Object.fromEntries(
+        this._inputPaths.map((file) => [
+          file,
+          createHash('sha256').update(readFileSync(resolve(absWorkingDir, file))).digest('hex'),
+        ]),
+      );
+    }
+    return this._inputFiles;
+  }
+
+  private _inputPaths?: string[];
+  private _inputFiles?: Record<string, string>;
+
+  /**
    * @deprecated This value is ignored since the bundler is always using a locally installed version of esbuild. However the property is required to comply with the `BundlingOptions` interface.
    *
    * @stability deprecated
@@ -146,6 +171,7 @@ export class EsbuildBundler {
     }
     this.local = {
       tryBundle: (outputDir: string, _options: BundlingOptions): boolean => {
+        const t = timer('esbuild bundling');
 
         if (this.props.copyDir) {
           const copyDir = this.getCopyDirList(this.props.copyDir);
@@ -173,18 +199,25 @@ export class EsbuildBundler {
         try {
           const provider = props.buildProvider ?? EsbuildProvider.defaultBuildProvider();
 
-          provider.buildSync({
+          const result: any = provider.buildSync({
             entryPoints: typeof entryPoints === 'string' ? [entryPoints] : entryPoints,
             color: process.env.NO_COLOR ? Boolean(process.env.NO_COLOR) : undefined,
             ...(this.props?.buildOptions || {}),
             ...this.getOutputOptions(outputDir, { normalize, join }),
           });
+
+          if (result?.metafile) {
+            this._inputPaths = Object.keys(result.metafile.inputs);
+            this._inputFiles = undefined;
+          }
         } catch (error) {
           if (isEsbuildError(error)) {
             throw new Error(`Esbuild failed to bundle ${entryPoints}`);
           }
           throw error;
         }
+
+        t.stop();
 
         return true;
       },

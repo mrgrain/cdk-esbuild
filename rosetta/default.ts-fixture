@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import * as cdk from 'aws-cdk-lib/core';
+import * as cdk from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
@@ -16,6 +16,19 @@ import {
     TypeScriptSource,
     TransformOptions
 } from '@mrgrain/cdk-esbuild';
+
+// Added in newer versions of aws-cdk-lib than the one this package is built against
+declare module 'aws-cdk-lib/aws-synthetics' {
+    export class Runtime {
+        static readonly SYNTHETICS_NODEJS_PUPPETEER_5_1: Runtime;
+    }
+    export class Test {
+        static custom(options: { code: lambda.Code; handler: string }): Test;
+    }
+    export class Canary extends cdk.Resource {
+        constructor(scope: cdk.Stack, id: string, props: { runtime: Runtime; test: Test });
+    }
+}
 
 const stack = new cdk.Stack();
 

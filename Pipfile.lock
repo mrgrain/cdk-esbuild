@@ -84,11 +84,11 @@
         },
         "jsii": {
             "hashes": [
-                "sha256:63ecd5bbec13e7ac4edd962b6ec834dc70def79c186a973f7c60edd57b7c3849",
-                "sha256:9d006ebf44ef171595a339bb691e86b4008a45ed454b65b2826a8122d2087278"
+                "sha256:ac495842fd9ae80d91c295efddcf7e7a6c9ed4869dc1f29b8a4c767e6a75b84f",
+                "sha256:d2a9e49c91d7ea83f1e208e53da9d1f43d5b787dcbec7792d5a04e0a6e0b33d8"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.143.0"
+            "version": "==1.144.0"
         },
         "mrgrain-cdk-esbuild": {
             "hashes": [

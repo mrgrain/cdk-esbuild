@@ -24,6 +24,49 @@ export interface TypeScriptCodeProps extends BundlerProps {
    * @stability stable
    */
   readonly assetHash?: string;
+
+  /**
+   * Reuse the bundle from a previous synth if none of its input files have changed.
+   *
+   * The previous bundle is read from the output directory of the cloud assembly.
+   * With caching on, the output directory must be trusted as much as your source code,
+   * because a previous bundle in it is deployed as is.
+   * It is reused if the input files reported by esbuild, `cacheInputs`, entry points, build options,
+   * `copyDir` sources and, for `EsbuildProvider`, the esbuild version are all unchanged.
+   * New files that change which file an import resolves to are not detected.
+   *
+   * @default false
+   * @stability experimental
+   */
+  readonly cache?: boolean;
+
+  /**
+   * Additional files that invalidate the cached bundle when they change.
+   *
+   * Use this for files that affect the bundle but are not reported by esbuild as inputs,
+   * for example `tsconfig.json`, `package.json` or a lockfile.
+   * Relative paths are resolved from `buildOptions.absWorkingDir`.
+   * Files that don't exist are recorded as missing, so creating them later also invalidates the cache.
+   *
+   * `buildOptions.tsconfig` is always included if set.
+   * Only used if `cache` is `true`.
+   *
+   * @default - only the input files reported by esbuild
+   * @stability experimental
+   */
+  readonly cacheInputs?: string[];
+
+  /**
+   * A custom value that invalidates the cached bundle when it changes.
+   *
+   * Use this for anything else that affects the bundle,
+   * for example an environment variable your build reads or a version of your own build setup.
+   * Only used if `cache` is `true`.
+   *
+   * @default - no custom value
+   * @stability experimental
+   */
+  readonly cacheKey?: string;
 }
 
 
