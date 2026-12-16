@@ -7,6 +7,8 @@ import * as synthetics from "aws-cdk-lib/aws-synthetics";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import { 
     BuildOptions,
+    CloudFrontFunctionRuntime,
+    CloudFrontTypeScriptCode,
     EsbuildSource,
     EsbuildProvider,
     IBuildProvider,
@@ -18,6 +20,16 @@ import {
 } from '@mrgrain/cdk-esbuild';
 
 // Added in newer versions of aws-cdk-lib than the one this package is built against
+declare module 'aws-cdk-lib/aws-cloudfront' {
+    export class FunctionRuntime {
+        static readonly JS_1_0: FunctionRuntime;
+        static readonly JS_2_0: FunctionRuntime;
+    }
+    export interface FunctionProps {
+        readonly runtime?: FunctionRuntime;
+    }
+}
+
 declare module 'aws-cdk-lib/aws-synthetics' {
     export class Runtime {
         static readonly SYNTHETICS_NODEJS_PUPPETEER_5_1: Runtime;
