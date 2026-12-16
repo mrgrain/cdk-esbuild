@@ -267,9 +267,10 @@ describe('bundle cache', () => {
     addFunction(stack, true);
 
     const assembly = app.synth();
-    const entries = Object.values(assembly.getStackArtifact(stack.artifactId).manifest.metadata ?? {}).flat();
-    const entry = entries.find((m) => m.type === '@mrgrain/cdk-esbuild:v5:cache');
+    const entry = stack.node.findAll()
+      .flatMap((c) => c.node.metadata)
+      .find((m) => m.type === '@mrgrain/cdk-esbuild:v5:cache');
     expect(entry?.data).toMatch(/^cdk-esbuild-cache\/[a-f0-9]{64}\.json$/);
-    expect(existsSync(join(assembly.directory, entry!.data as string))).toBe(true);
+    expect(existsSync(join(assembly.directory, entry?.data))).toBe(true);
   });
 });

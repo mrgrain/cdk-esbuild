@@ -107,19 +107,32 @@ describe('bundle cache', () => {
   });
 
   describe('cache file lookup', () => {
-    const readManifest = () => JSON.parse(readFileSync(join(outdir, 'manifest.json'), 'utf-8'));
-    const writeManifest = (manifest: any) => writeFileSync(join(outdir, 'manifest.json'), JSON.stringify(manifest));
-    const cacheEntry = (manifest: any) => manifest.artifacts.Stack.metadata['/Stack/Asset']
+    // Newer versions of aws-cdk-lib write stack metadata to a separate file
+    const metadataFile = () => {
+      const manifest = JSON.parse(readFileSync(join(outdir, 'manifest.json'), 'utf-8'));
+      const file = manifest.artifacts.Stack.additionalMetadataFile;
+      return file ? { path: join(outdir, file), manifest: undefined } : { path: join(outdir, 'manifest.json'), manifest };
+    };
+    const readMetadata = () => {
+      const { path, manifest } = metadataFile();
+      return manifest ? manifest.artifacts.Stack.metadata : JSON.parse(readFileSync(path, 'utf-8'));
+    };
+    const writeMetadata = (metadata: any) => {
+      const { path, manifest } = metadataFile();
+      if (manifest) manifest.artifacts.Stack.metadata = metadata;
+      writeFileSync(path, JSON.stringify(manifest ?? metadata));
+    };
+    const cacheEntry = (metadata: any) => metadata['/Stack/Asset']
       .find((entry: any) => entry.type === '@mrgrain/cdk-esbuild:v5:cache');
 
     it('reads the cache file recorded in the previous manifest', () => {
       synth();
 
-      const manifest = readManifest();
-      const entry = cacheEntry(manifest);
+      const metadata = readMetadata();
+      const entry = cacheEntry(metadata);
       renameSync(join(outdir, entry.data), join(outdir, 'moved.json'));
       entry.data = 'moved.json';
-      writeManifest(manifest);
+      writeMetadata(metadata);
       synth();
 
       expect(buildSync).toHaveBeenCalledTimes(1);
@@ -136,12 +149,12 @@ describe('bundle cache', () => {
     it('ignores cache files outside the output directory', () => {
       synth();
 
-      const manifest = readManifest();
-      const entry = cacheEntry(manifest);
+      const metadata = readMetadata();
+      const entry = cacheEntry(metadata);
       const outside = join(workDir, 'outside.json');
       renameSync(join(outdir, entry.data), outside);
       entry.data = relative(outdir, outside);
-      writeManifest(manifest);
+      writeMetadata(metadata);
       synth();
 
       expect(buildSync).toHaveBeenCalledTimes(2);
@@ -150,7 +163,7 @@ describe('bundle cache', () => {
     it('fails when the previous bundle was modified', () => {
       synth();
 
-      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readManifest()).data), 'utf-8'));
+      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readMetadata()).data), 'utf-8'));
       const previousBundle = join(outdir, `asset.${data.assetHash}`);
       writeFileSync(join(previousBundle, 'index.js'), 'modified');
 
@@ -161,7 +174,7 @@ describe('bundle cache', () => {
     it('can bundle again with SKIP_CACHE after the previous bundle was modified', () => {
       synth();
 
-      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readManifest()).data), 'utf-8'));
+      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readMetadata()).data), 'utf-8'));
       writeFileSync(join(outdir, `asset.${data.assetHash}`, 'index.js'), 'modified');
       process.env.SKIP_CACHE = '1';
       synth();
@@ -172,8 +185,7 @@ describe('bundle cache', () => {
     it('ignores cache files that are symlinks to outside the output directory', () => {
       synth();
 
-      const manifest = readManifest();
-      const cacheFile = join(outdir, cacheEntry(manifest).data);
+      const cacheFile = join(outdir, cacheEntry(readMetadata()).data);
       const outside = join(workDir, 'outside.json');
       renameSync(cacheFile, outside);
       symlinkSync(outside, cacheFile);
@@ -185,7 +197,7 @@ describe('bundle cache', () => {
     it('ignores an asset hash that is not a SHA-256 hash', () => {
       synth();
 
-      const cacheFile = join(outdir, cacheEntry(readManifest()).data);
+      const cacheFile = join(outdir, cacheEntry(readMetadata()).data);
       const data = JSON.parse(readFileSync(cacheFile, 'utf-8'));
       const previousBundle = `asset.${data.assetHash}`;
       mkdirSync(join(workDir, 'secret'));
@@ -201,7 +213,7 @@ describe('bundle cache', () => {
     it('ignores a previous bundle that is a symlink to outside the output directory', () => {
       synth();
 
-      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readManifest()).data), 'utf-8'));
+      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readMetadata()).data), 'utf-8'));
       const previousBundle = join(outdir, `asset.${data.assetHash}`);
       const outside = join(workDir, 'outside-bundle');
       renameSync(previousBundle, outside);
@@ -214,7 +226,7 @@ describe('bundle cache', () => {
     it('does not follow symlinks in the previous bundle', () => {
       synth();
 
-      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readManifest()).data), 'utf-8'));
+      const data = JSON.parse(readFileSync(join(outdir, cacheEntry(readMetadata()).data), 'utf-8'));
       const previousBundle = join(outdir, `asset.${data.assetHash}`);
       writeFileSync(join(workDir, 'secret.txt'), 'secret');
       symlinkSync(join(workDir, 'secret.txt'), join(previousBundle, 'secret.txt'));

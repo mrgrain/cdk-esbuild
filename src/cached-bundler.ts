@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'fs';
+import { lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'fs';
 import { isAbsolute, join, relative, resolve } from 'path';
 import type { ILocalBundling } from 'aws-cdk-lib';
 import {
@@ -170,22 +170,42 @@ export interface BundlingCache {
  */
 export class AssetCache {
   /**
-   * Previous manifests, read at most once per stage.
+   * Construct metadata from the previous manifest, read at most once per stage.
    * Keyed by stage so that a new app synthesizing into the same output directory reads the latest manifest.
    */
-  private static manifestCache = new WeakMap<Stage, any>();
+  private static metadataCache = new WeakMap<Stage, Record<string, Array<{ type: string; data?: unknown }>>>();
 
-  private static readManifest(stage: Stage): any | undefined {
-    if (this.manifestCache.has(stage)) return this.manifestCache.get(stage);
-    const manifestPath = join(stage.outdir, 'manifest.json');
-    let manifest: any;
+  /**
+   * Read the construct metadata of all artifacts in the previous manifest of a stage.
+   *
+   * Newer versions of aws-cdk-lib write stack metadata to a separate file referenced by `additionalMetadataFile`.
+   */
+  private static readMetadata(stage: Stage): Record<string, Array<{ type: string; data?: unknown }>> {
+    const cached = this.metadataCache.get(stage);
+    if (cached) return cached;
+
+    const metadata: Record<string, Array<{ type: string; data?: unknown }>> = {};
+    const readJson = (file: string | undefined) => {
+      const path = file && realPathInside(stage.outdir, file);
+      return path ? JSON.parse(readFileSync(path, 'utf-8')) : undefined;
+    };
+
     try {
-      manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf-8')) : undefined;
+      const manifest = readJson('manifest.json');
+      for (const artifact of Object.values<any>(manifest?.artifacts ?? {})) {
+        const additional = typeof artifact?.additionalMetadataFile === 'string' ? readJson(artifact.additionalMetadataFile) : undefined;
+        for (const source of [artifact?.metadata, additional]) {
+          for (const [path, entries] of Object.entries<any>(source ?? {})) {
+            if (Array.isArray(entries)) metadata[path] = [...(metadata[path] ?? []), ...entries];
+          }
+        }
+      }
     } catch {
-      manifest = undefined;
+      // Unreadable previous manifest, bundle again
     }
-    this.manifestCache.set(stage, manifest);
-    return manifest;
+
+    this.metadataCache.set(stage, metadata);
+    return metadata;
   }
 
   /**
@@ -195,19 +215,12 @@ export class AssetCache {
    * so all stacks of the stage are searched for the asset's construct path.
    */
   private static recordedCacheFile(stage: Stage, constructPath: string): string | undefined {
-    const manifest = this.readManifest(stage);
-    const metadataPath = `${Node.PATH_SEP}${constructPath}`;
+    const entries = this.readMetadata(stage)[`${Node.PATH_SEP}${constructPath}`];
+    const file = entries?.find((entry) => entry?.type === CACHE_METADATA_TYPE)?.data;
+    if (typeof file !== 'string') return undefined;
 
-    for (const artifact of Object.values<any>(manifest?.artifacts ?? {})) {
-      const entries: Array<{ type: string; data?: unknown }> | undefined = artifact?.metadata?.[metadataPath];
-      const file = entries?.find((entry) => entry.type === CACHE_METADATA_TYPE)?.data;
-      if (typeof file !== 'string') continue;
-
-      // Only accept files inside the output directory, also after following symlinks
-      return realPathInside(stage.outdir, file);
-    }
-
-    return undefined;
+    // Only accept files inside the output directory, also after following symlinks
+    return realPathInside(stage.outdir, file);
   }
 
   /**
