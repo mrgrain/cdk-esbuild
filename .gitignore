@@ -67,5 +67,6 @@ cdk-integ.out.*
 !/go.mod
 !/.github/workflows/upgrade-v5.yml
 !/VERSIONS.md
+!/.github/workflows/auto-tag-v5.yml
 !/.vscode/launch.json
 !/.projenrc.ts
