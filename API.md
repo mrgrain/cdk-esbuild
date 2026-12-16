@@ -378,7 +378,7 @@ const buildOptions: BuildOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mainFields">mainFields</a></code> | <code>string[]</code> | Documentation: https://esbuild.github.io/api/#main-fields. |
-| <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
+| <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: boolean \| string}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.mangleQuoted">mangleQuoted</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.BuildOptions.property.metafile">metafile</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#metafile. |
@@ -846,10 +846,10 @@ Documentation: https://esbuild.github.io/api/#main-fields.
 ##### `mangleCache`<sup>Optional</sup> <a name="mangleCache" id="@mrgrain/cdk-esbuild.BuildOptions.property.mangleCache"></a>
 
 ```typescript
-public readonly mangleCache: {[ key: string ]: string | boolean};
+public readonly mangleCache: {[ key: string ]: boolean | string};
 ```
 
-- *Type:* {[ key: string ]: string | boolean}
+- *Type:* {[ key: string ]: boolean | string}
 
 Documentation: https://esbuild.github.io/api/#mangle-props.
 
@@ -1779,7 +1779,7 @@ const providerBuildOptions: ProviderBuildOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mainFields">mainFields</a></code> | <code>string[]</code> | Documentation: https://esbuild.github.io/api/#main-fields. |
-| <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
+| <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: boolean \| string}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleQuoted">mangleQuoted</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderBuildOptions.property.metafile">metafile</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#metafile. |
@@ -2248,10 +2248,10 @@ Documentation: https://esbuild.github.io/api/#main-fields.
 ##### `mangleCache`<sup>Optional</sup> <a name="mangleCache" id="@mrgrain/cdk-esbuild.ProviderBuildOptions.property.mangleCache"></a>
 
 ```typescript
-public readonly mangleCache: {[ key: string ]: string | boolean};
+public readonly mangleCache: {[ key: string ]: boolean | string};
 ```
 
-- *Type:* {[ key: string ]: string | boolean}
+- *Type:* {[ key: string ]: boolean | string}
 
 Documentation: https://esbuild.github.io/api/#mangle-props.
 
@@ -2656,7 +2656,7 @@ const providerTransformOptions: ProviderTransformOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logLimit">logLimit</a></code> | <code>number</code> | Documentation: https://esbuild.github.io/api/#log-limit. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
-| <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
+| <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: boolean \| string}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleQuoted">mangleQuoted</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.ProviderTransformOptions.property.minify">minify</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#minify. |
@@ -2980,10 +2980,10 @@ Documentation: https://esbuild.github.io/api/#log-style.
 ##### `mangleCache`<sup>Optional</sup> <a name="mangleCache" id="@mrgrain/cdk-esbuild.ProviderTransformOptions.property.mangleCache"></a>
 
 ```typescript
-public readonly mangleCache: {[ key: string ]: string | boolean};
+public readonly mangleCache: {[ key: string ]: boolean | string};
 ```
 
-- *Type:* {[ key: string ]: string | boolean}
+- *Type:* {[ key: string ]: boolean | string}
 
 Documentation: https://esbuild.github.io/api/#mangle-props.
 
@@ -3283,7 +3283,7 @@ const transformOptions: TransformOptions = { ... }
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logLimit">logLimit</a></code> | <code>number</code> | Documentation: https://esbuild.github.io/api/#log-limit. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logOverride">logOverride</a></code> | <code>{[ key: string ]: string}</code> | Documentation: https://esbuild.github.io/api/#log-override. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.logStyle">logStyle</a></code> | <code>string</code> | Documentation: https://esbuild.github.io/api/#log-style. |
-| <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: string \| boolean}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
+| <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleCache">mangleCache</a></code> | <code>{[ key: string ]: boolean \| string}</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleProps">mangleProps</a></code> | <code>any</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.mangleQuoted">mangleQuoted</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#mangle-props. |
 | <code><a href="#@mrgrain/cdk-esbuild.TransformOptions.property.minify">minify</a></code> | <code>boolean</code> | Documentation: https://esbuild.github.io/api/#minify. |
@@ -3607,10 +3607,10 @@ Documentation: https://esbuild.github.io/api/#log-style.
 ##### `mangleCache`<sup>Optional</sup> <a name="mangleCache" id="@mrgrain/cdk-esbuild.TransformOptions.property.mangleCache"></a>
 
 ```typescript
-public readonly mangleCache: {[ key: string ]: string | boolean};
+public readonly mangleCache: {[ key: string ]: boolean | string};
 ```
 
-- *Type:* {[ key: string ]: string | boolean}
+- *Type:* {[ key: string ]: boolean | string}
 
 Documentation: https://esbuild.github.io/api/#mangle-props.
 

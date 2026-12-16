@@ -12,8 +12,8 @@ const stableReleases = new StableReleases('v5', {
     minNodeVersion: 'lts/-2',
     releaseSchedule: '0 5 1,15 * *',
     npmDistTags: ['cdk-v2'],
-    jsiiVersion: '5.9.x',
-    typescriptVersion: '5.9.x',
+    jsiiVersion: '6.0.x',
+    typescriptVersion: '6.0.x',
     supportedUntil: true,
   },
   v4: {
