@@ -1,3 +1,3 @@
-export * from './ReleaseBranches';
+export * from './StableReleases';
 export * from './TypeScriptSourceFile';
 export * from './WordmarkReadme';

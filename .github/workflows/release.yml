@@ -3,14 +3,9 @@
 name: release
 run-name: ${{ inputs.dry_run && format('[DRY RUN] release by @{0}', github.actor) || '' }}
 on:
-  schedule:
-    - cron: 0 5 1,15 * *
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Dry run (skip actual publishing)
-        required: false
-        type: boolean
+  push:
+    tags:
+      - v5.*
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
@@ -26,19 +21,11 @@ jobs:
     env:
       CI: "true"
     steps:
-      - name: Generate token
-        id: generate_token
-        uses: actions/create-github-app-token@v3.4.0
-        with:
-          app-id: ${{ secrets.PROJEN_APP_ID }}
-          private-key: ${{ secrets.PROJEN_APP_PRIVATE_KEY }}
       - name: Checkout
         id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-          token: ${{ steps.generate_token.outputs.token }}
-          ref: v5
       - name: Set git identity
         id: set_git_identity
         run: |-
@@ -55,19 +42,16 @@ jobs:
         run: npm ci
       - name: release:v5
         id: release_v5
-        run: npx projen release:v5
-      - name: Check if version has already been tagged
-        id: check_tag_exists
-        run: |-
-          TAG=$(cat dist/releasetag.txt)
-          ([ ! -z "$TAG" ] && git ls-remote -q --exit-code --tags origin $TAG && (echo "exists=true" >> $GITHUB_OUTPUT)) || (echo "exists=false" >> $GITHUB_OUTPUT)
-          cat $GITHUB_OUTPUT
+        env:
+          MAJOR: "5"
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: npx projen release:tag
       - name: Check for new commits
         id: git_remote
         env:
           GITHUB_REF: ${{ github.ref }}
         run: |-
-          echo "latest_commit=$(git ls-remote origin -h "$GITHUB_REF" | cut -f1)" >> $GITHUB_OUTPUT
+          echo "latest_commit=$(git ls-remote origin "$GITHUB_REF^{}" | cut -f1)" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
         shell: bash
       - name: Backup artifact permissions
@@ -83,11 +67,6 @@ jobs:
           name: build-artifact
           path: dist
           overwrite: true
-      - name: Publish Changelog
-        run: npx projen publish:git:v5
-    needs: check
-    if: needs.check.outputs.has_changes == 'true'
-    environment: automation
   release_github:
     name: Publish to GitHub Releases
     needs:
@@ -175,17 +154,17 @@ jobs:
       - name: Release
         id: release
         env:
-          NPM_DIST_TAG: latest
+          NPM_DIST_TAG: ${{ github.event.repository.default_branch == 'v5' && 'latest' || 'latest-v5' }}
           NPM_REGISTRY: registry.npmjs.org
           NPM_CONFIG_PROVENANCE: "true"
           NPM_TRUSTED_PUBLISHER: "true"
           PUBLIB_DRYRUN: ${{ inputs.dry_run }}
         run: npx '-p' 'publib@latest' 'publib-npm'
-      - name: Update tags
+      - name: Add npm dist-tags
+        id: add_npm_dist-tags
         run: |-
-          version=`cat dist.old/version.txt`
-          echo $version
-          npm dist-tag add @mrgrain/cdk-esbuild@$version cdk-v2
+          version=$(cat dist/version.txt 2>/dev/null || cat dist.old/version.txt)
+          npx -y npm@latest dist-tag add @mrgrain/cdk-esbuild@$version cdk-v2
   release_maven:
     name: Publish to Maven Central
     needs: release
@@ -399,11 +378,17 @@ jobs:
       - name: Collect go artifact
         id: collect_go_artifact
         run: mv .repo/dist dist
+      - name: Check GitHub App credentials
+        id: check_github_app_credentials
+        env:
+          HAS_CLIENT_ID: ${{ secrets.PROJEN_APP_CLIENT_ID != '' }}
+        run: '[ "$HAS_CLIENT_ID" = "true" ] || echo "::warning title=GitHub App ID is deprecated::Add the App Client ID as the PROJEN_APP_CLIENT_ID secret."'
+        shell: bash
       - name: Generate token
         id: generate_token
         uses: actions/create-github-app-token@v3.4.0
         with:
-          app-id: ${{ secrets.PROJEN_APP_ID }}
+          client-id: ${{ secrets.PROJEN_APP_CLIENT_ID || secrets.PROJEN_APP_ID }}
           private-key: ${{ secrets.PROJEN_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: cdk-esbuild-go
@@ -411,23 +396,9 @@ jobs:
       - name: Release
         id: release
         env:
+          GIT_BRANCH: v5
           GIT_USER_NAME: github-actions[bot]
           GIT_USER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
           PUBLIB_DRYRUN: ${{ inputs.dry_run }}
-          GIT_BRANCH: v5
         run: npx '-p' 'publib@latest' 'publib-golang'
-  check:
-    runs-on: ubuntu-latest
-    outputs:
-      has_changes: ${{ steps.changes.outputs.has_changes }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - id: changes
-        run: |-
-          if git log --oneline -1 | grep -qv "chore(release):"; then
-            echo "has_changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "has_changes=false" >> $GITHUB_OUTPUT
-          fi

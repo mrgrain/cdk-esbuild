@@ -36,6 +36,18 @@ const stableReleases = new StableReleases('v5', {
     typescriptVersion: '4.9.x',
     supportedUntil: new Date('2024-02-01'),
   },
+  v2: {
+    majorVersion: 2,
+    cdkVersion: '1.99.0',
+    minNodeVersion: '14',
+    supportedUntil: new Date('2023-06-01'),
+  },
+  v1: {
+    majorVersion: 1,
+    cdkVersion: '1.99.0',
+    minNodeVersion: '12',
+    supportedUntil: new Date('2021-11-21'),
+  },
 });
 
 const projenBuilderAppForGo = github.GithubCredentials.fromApp({
@@ -122,11 +134,16 @@ const project = new ConstructProject({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@^0.7.1',
+    'mrpj@^0.7.5 <1.0.0',
   ],
 
   // No exports map, it would block deep imports that users might rely on
   exportMap: false,
+
+  // Code examples in the README use Node.js APIs
+  rosettaExampleDependencies: {
+    '@types/node': '^20',
+  },
 
   // Ignore files
   gitignore: [
@@ -153,19 +170,24 @@ const project = new ConstructProject({
     ],
   },
 
-  // Force stable release options
+  // Major versions, and the versions the current one is built with
   ...stableReleases.projectOptions,
 });
 stableReleases.bind(project);
 
+// npm dist-tags in VERSIONS.md
+components.VersionsFile.of(project)?.addContent(`## Tags on npm
+
+| Tag         | Description                                          | Major version | Will the version change?     |
+| ----------- | ---------------------------------------------------- | ------------- | ---------------------------- |
+| \`latest\`    | The latest stable release of the package             | \`${stableReleases.branch}\`          | Yes, with new major versions |
+| \`latest-v*\` | The latest stable release of each major version      | n/a           | No                           |
+| \`cdk-v2\`    | The latest stable release compatible with AWS CDK v2 | \`${stableReleases.branch}\`          | Yes, with new major versions |
+| \`cdk-v1\`    | The latest stable release compatible with AWS CDK v1 | \`v2\`          | No                           |`);
+
 // Go does not compile when using older versions with the current constructs requirement
 // @TODO remove when releasing v6 and upping the minium CDK requirement
 project.tasks.tryFind('package:go')?.env('JSII_BUILD_GO', '0');
-
-// jsii rosetta
-project.package.file.addOverride('jsiiRosetta.exampleDependencies', {
-  '@types/node': '^20',
-});
 
 // Wordmark images in README
 new WordmarkReadme(project, { altText: 'cdk-esbuild' });

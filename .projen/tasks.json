@@ -432,6 +432,44 @@
       ],
       "condition": "git log --oneline -1 | grep -v \"chore(release):\" > /dev/null"
     },
+    "release:tag": {
+      "name": "release:tag",
+      "description": "Prepare a release for the version tag in $RELEASE_TAG",
+      "env": {
+        "OUTFILE": "package.json",
+        "CHANGELOG": "dist/changelog.md",
+        "BUMPFILE": "dist/version.txt",
+        "RELEASETAG": "dist/releasetag.txt",
+        "RELEASE_TAG_PREFIX": "",
+        "BUMP_PACKAGE": "commit-and-tag-version@^13",
+        "RELEASE": "true",
+        "BUMP_TYPE": "none"
+      },
+      "steps": [
+        {
+          "exec": "rm -fr dist"
+        },
+        {
+          "builtin": "release/resolve-latest-tag",
+          "outputEnv": "LATEST_TAG"
+        },
+        {
+          "builtin": "release/apply-version-bump"
+        },
+        {
+          "exec": "[ \"$(cat dist/releasetag.txt)\" = \"$RELEASE_TAG\" ] || (echo \"$RELEASE_TAG is not the latest tag of this major version\" && exit 1)"
+        },
+        {
+          "spawn": "build"
+        },
+        {
+          "spawn": "unbump"
+        },
+        {
+          "exec": "git diff --ignore-space-at-eol --exit-code"
+        }
+      ]
+    },
     "release:v5": {
       "name": "release:v5",
       "description": "Prepare a release from \"v5\" branch",

@@ -2,13 +2,13 @@
 
 Only the latest release of each major version is supported.
 
-| Package version | CDK version | Node.js versions | Support                                                       |
-| --------------- | ----------- | ---------------- | ------------------------------------------------------------- |
-| v5 | ^2.51.0 | lts/-2<br>(currently >= 22) | :white_check_mark: |
-| v4 | ^2.12.0 | >=14 | :x: Support ended on 1 December 2024 |
-| v3 | ^2.0.0 | >=14 | :x: Support ended on 1 February 2024 |
-| v2 | ^1.99.0 | >=14 | :x: Support ended on 1 June 2023 |
-| v1 | ^1.99.0 | >=12 | :x: Support ended on 21 November 2021 |
+| Version | AWS CDK | Node.js                     | Support                       |
+| ------- | ------- | --------------------------- | ----------------------------- |
+| v5      | ^2.51.0 | lts/-2<br>(currently >= 22) | :white_check_mark: Supported  |
+| v4      | ^2.12.0 | >= 14                       | :x: Ended on 1 December 2024  |
+| v3      | ^2.0.0  | >= 14                       | :x: Ended on 1 February 2024  |
+| v2      | ^1.99.0 | >= 14                       | :x: Ended on 1 June 2023      |
+| v1      | ^1.99.0 | >= 12                       | :x: Ended on 21 November 2021 |
 
 ## Tags on npm
 
