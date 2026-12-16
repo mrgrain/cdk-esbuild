@@ -190,7 +190,7 @@ project.buildWorkflow?.addPostBuildJobCommands('test-latest-versions', [
 project.package.addField('jsiiRosetta', {
   strict: true,
   exampleDependencies: {
-    '@types/node': '^18',
+    '@types/node': '^20',
   },
 });
 const rosetta = project.addTask('rosetta', { exec: 'jsii-rosetta extract' });

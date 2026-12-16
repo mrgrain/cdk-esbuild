@@ -186,7 +186,7 @@
   "jsiiRosetta": {
     "strict": true,
     "exampleDependencies": {
-      "@types/node": "^18"
+      "@types/node": "^20"
     }
   },
   "optionalDependencies": {

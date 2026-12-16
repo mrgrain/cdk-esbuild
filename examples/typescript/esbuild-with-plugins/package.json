@@ -8,7 +8,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@mrgrain/cdk-esbuild": "5.0.0-rc.0",
+    "@mrgrain/cdk-esbuild": "^5.9.0",
     "aws-cdk-lib": "^2.260.0",
     "esbuild": "^0.19.2",
     "esbuild-plugin-cache": "^0.2.10",

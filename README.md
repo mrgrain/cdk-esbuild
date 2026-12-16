@@ -88,9 +88,9 @@ new s3deploy.BucketDeployment(stack, "DeployWebsite", {
 
 Use `CloudFrontTypeScriptCode` as the `code` of a [CloudFront Function](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-functions.html):
 
-```ts fixture=local
+```ts
 const functionCode = CloudFrontTypeScriptCode.fromFile("src/function.ts", {
-  runtime: cloudfront.FunctionRuntime.JS_2_0,
+  runtime: CloudFrontFunctionRuntime.JS_2_0,
 });
 
 const cfFunction = new cloudfront.Function(stack, "MyFunction", {
