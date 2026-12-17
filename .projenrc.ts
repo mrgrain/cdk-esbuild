@@ -138,7 +138,7 @@ const project = new ConstructProject({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@^0.8.6 <1.0.0',
+    'mrpj@^0.8.7 <1.0.0',
   ],
 
   // The minimum Node.js version is only documented, package managers shouldn't enforce it
