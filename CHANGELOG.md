@@ -1,4 +1,10 @@
 
+## [5.10.0](https://github.com/mrgrain/cdk-esbuild/compare/v5.9.0...v5.10.0) (2026-12-17)
+
+### Features
+
+* reuse bundles from a previous synth with `cache` ([#1929](https://github.com/mrgrain/cdk-esbuild/issues/1929)) ([cfa1c0e](https://github.com/mrgrain/cdk-esbuild/commit/cfa1c0e12e56e6ed58c92036bbd2d256f92dac13))
+
 ## [5.9.0](https://github.com/mrgrain/cdk-esbuild/compare/v5.8.6...v5.9.0) (2026-12-08)
 
 ### Features
