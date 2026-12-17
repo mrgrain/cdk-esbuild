@@ -104,7 +104,7 @@
     },
     {
       "name": "mrpj",
-      "version": "^0.8.6 <1.0.0",
+      "version": "^0.8.7 <1.0.0",
       "type": "build"
     },
     {
