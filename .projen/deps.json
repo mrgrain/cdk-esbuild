@@ -25,7 +25,7 @@
     },
     {
       "name": "@types/node",
-      "version": "ts6.0",
+      "version": "^22",
       "type": "build"
     },
     {
@@ -104,7 +104,7 @@
     },
     {
       "name": "mrpj",
-      "version": "^0.7.5 <1.0.0",
+      "version": "^0.8.1 <1.0.0",
       "type": "build"
     },
     {

@@ -35,7 +35,7 @@ jobs:
         id: setup_node_js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: "22"
+          node-version: 22.x
           package-manager-cache: false
       - name: Install dependencies
         id: install_dependencies
@@ -84,7 +84,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "22"
+          node-version: 22.x
           package-manager-cache: false
       - name: Download build artifacts
         id: download_build_artifacts
@@ -180,7 +180,7 @@ jobs:
           java-version: "11"
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "22"
+          node-version: 22.x
           package-manager-cache: false
       - name: Download build artifacts
         id: download_build_artifacts
@@ -235,7 +235,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "22"
+          node-version: 22.x
           package-manager-cache: false
       - uses: actions/setup-python@v7.1.0
         with:
@@ -288,7 +288,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "22"
+          node-version: 22.x
           package-manager-cache: false
       - uses: actions/setup-dotnet@v6.1.0
         with:
@@ -342,7 +342,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v7.2.0
         with:
-          node-version: "22"
+          node-version: 22.x
           package-manager-cache: false
       - uses: actions/setup-go@v7.1.0
         with:
@@ -378,17 +378,11 @@ jobs:
       - name: Collect go artifact
         id: collect_go_artifact
         run: mv .repo/dist dist
-      - name: Check GitHub App credentials
-        id: check_github_app_credentials
-        env:
-          HAS_CLIENT_ID: ${{ secrets.PROJEN_APP_CLIENT_ID != '' }}
-        run: '[ "$HAS_CLIENT_ID" = "true" ] || echo "::warning title=GitHub App ID is deprecated::Add the App Client ID as the PROJEN_APP_CLIENT_ID secret."'
-        shell: bash
       - name: Generate token
         id: generate_token
         uses: actions/create-github-app-token@v3.4.0
         with:
-          client-id: ${{ secrets.PROJEN_APP_CLIENT_ID || secrets.PROJEN_APP_ID }}
+          client-id: ${{ secrets.PROJEN_APP_CLIENT_ID }}
           private-key: ${{ secrets.PROJEN_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: cdk-esbuild-go

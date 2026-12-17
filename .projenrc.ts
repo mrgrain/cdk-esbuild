@@ -1,57 +1,12 @@
 import { components, ConstructProject } from 'mrpj';
 import { github, vscode } from 'projen';
 import type { SourceFile } from 'ts-morph';
-import { StableReleases, TypeScriptSourceFile, WordmarkReadme } from './projenrc';
+import { TypeScriptSourceFile, WordmarkReadme } from './projenrc';
 import { Esbuild } from './src/private/esbuild-source';
-
-const stableReleases = new StableReleases('v5', {
-  v5: {
-    majorVersion: 5,
-    cdkVersion: '2.51.0',
-    minNodeVersion: 'lts/-2',
-    releaseSchedule: '0 5 1,15 * *',
-    npmDistTags: ['cdk-v2'],
-    jsiiVersion: '6.0.x',
-    typescriptVersion: '6.0.x',
-    supportedUntil: true,
-  },
-  v4: {
-    majorVersion: 4,
-    cdkVersion: '2.12.0',
-    minNodeVersion: '14',
-    workflowNodeVersion: '16.x', // should be 14.x but that version doesn't build anymore
-    releaseSchedule: '0 5 15 * *',
-    jsiiVersion: '1.x',
-    typescriptVersion: '4.9.x',
-    supportedUntil: new Date('2024-12-01'),
-  },
-  v3: {
-    majorVersion: 3,
-    cdkVersion: '2.0.0',
-    syntheticsVersion: '2.0.0-alpha.11',
-    minNodeVersion: '14',
-    workflowNodeVersion: '16.x', // should be 14.x but that version doesn't build anymore
-    releaseSchedule: '0 5 15 * *',
-    jsiiVersion: '1.x',
-    typescriptVersion: '4.9.x',
-    supportedUntil: new Date('2024-02-01'),
-  },
-  v2: {
-    majorVersion: 2,
-    cdkVersion: '1.99.0',
-    minNodeVersion: '14',
-    supportedUntil: new Date('2023-06-01'),
-  },
-  v1: {
-    majorVersion: 1,
-    cdkVersion: '1.99.0',
-    minNodeVersion: '12',
-    supportedUntil: new Date('2021-11-21'),
-  },
-});
 
 const projenBuilderAppForGo = github.GithubCredentials.fromApp({
   environment: 'automation',
+  clientIdSecret: 'PROJEN_APP_CLIENT_ID',
   permissions: { contents: github.workflows.AppPermission.WRITE },
   owner: '${{ github.repository_owner }}',
   repositories: ['cdk-esbuild-go'],
@@ -104,6 +59,54 @@ const project = new ConstructProject({
 
   // Release
   release: true,
+  majorVersions: {
+    branch: 'v5',
+    versionsFile: true,
+    branches: {
+      v5: {
+        majorVersion: 5,
+        minCdkVersion: '2.51.0',
+        minNodeVersion: 'lts/-2',
+        releaseSchedule: '0 5 1,15 * *',
+        npmDistTags: ['cdk-v2'],
+        jsiiVersion: '6.0.x',
+        typescriptVersion: '6.0.x',
+      },
+      v4: {
+        majorVersion: 4,
+        minCdkVersion: '2.12.0',
+        minNodeVersion: '14',
+        workflowNodeVersion: '16.x', // should be 14.x but that version doesn't build anymore
+        releaseSchedule: '0 5 15 * *',
+        jsiiVersion: '1.x',
+        typescriptVersion: '4.9.x',
+        supportedUntil: new Date('2024-12-01'),
+      },
+      v3: {
+        majorVersion: 3,
+        minCdkVersion: '2.0.0',
+        minNodeVersion: '14',
+        workflowNodeVersion: '16.x', // should be 14.x but that version doesn't build anymore
+        releaseSchedule: '0 5 15 * *',
+        jsiiVersion: '1.x',
+        typescriptVersion: '4.9.x',
+        supportedUntil: new Date('2024-02-01'),
+      },
+      v2: {
+        majorVersion: 2,
+        minCdkVersion: '1.99.0',
+        minNodeVersion: '14',
+        npmDistTags: ['cdk-v1'],
+        supportedUntil: new Date('2023-06-01'),
+      },
+      v1: {
+        majorVersion: 1,
+        minCdkVersion: '1.99.0',
+        minNodeVersion: '12',
+        supportedUntil: new Date('2021-11-21'),
+      },
+    },
+  },
   publishToPypi: {
     distName: 'mrgrain.cdk-esbuild',
     module: 'mrgrain.cdk_esbuild',
@@ -134,8 +137,11 @@ const project = new ConstructProject({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@^0.7.5 <1.0.0',
+    'mrpj@^0.8.1 <1.0.0',
   ],
+
+  // The minimum Node.js version is only documented, package managers shouldn't enforce it
+  setNodeEngineVersion: false,
 
   // No exports map, it would block deep imports that users might rely on
   exportMap: false,
@@ -169,21 +175,24 @@ const project = new ConstructProject({
       '/images',
     ],
   },
-
-  // Major versions, and the versions the current one is built with
-  ...stableReleases.projectOptions,
 });
-stableReleases.bind(project);
+
+// Synthetics canaries are tested with the alpha module of the minimum CDK version
+project.addDevDeps(`@aws-cdk/aws-synthetics-alpha@${project.cdkVersion.replace(/^\^/, '')}-alpha.0`);
 
 // npm dist-tags in VERSIONS.md
+const majorVersions = components.MajorVersions.of(project);
+const branches = Object.entries(majorVersions?.branches ?? {});
+const latestBranch = branches.reduce((a, b) => (b[1].majorVersion > a[1].majorVersion ? b : a))[0];
+const branchWithTag = (tag: string) => branches.find(([, b]) => b.npmDistTags?.includes(tag))?.[0];
 components.VersionsFile.of(project)?.addContent(`## Tags on npm
 
 | Tag         | Description                                          | Major version | Will the version change?     |
 | ----------- | ---------------------------------------------------- | ------------- | ---------------------------- |
-| \`latest\`    | The latest stable release of the package             | \`${stableReleases.branch}\`          | Yes, with new major versions |
+| \`latest\`    | The latest stable release of the package             | \`${latestBranch}\`          | Yes, with new major versions |
 | \`latest-v*\` | The latest stable release of each major version      | n/a           | No                           |
-| \`cdk-v2\`    | The latest stable release compatible with AWS CDK v2 | \`${stableReleases.branch}\`          | Yes, with new major versions |
-| \`cdk-v1\`    | The latest stable release compatible with AWS CDK v1 | \`v2\`          | No                           |`);
+| \`cdk-v2\`    | The latest stable release compatible with AWS CDK v2 | \`${branchWithTag('cdk-v2')}\`          | Yes, with new major versions |
+| \`cdk-v1\`    | The latest stable release compatible with AWS CDK v1 | \`${branchWithTag('cdk-v1')}\`          | No                           |`);
 
 // Go does not compile when using older versions with the current constructs requirement
 // @TODO remove when releasing v6 and upping the minium CDK requirement
