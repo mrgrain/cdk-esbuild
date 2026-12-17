@@ -4,7 +4,23 @@ name: auto-tag-v5
 on:
   schedule:
     - cron: 0 5 1,15 * *
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Release a prerelease with this identifier
+        type: choice
+        options:
+          - none
+          - rc
+          - beta
+          - alpha
+        default: none
+        required: false
+      dry_run:
+        description: Show the version and changelog without releasing
+        type: boolean
+        default: "false"
+        required: false
 jobs:
   tag:
     name: Tag the next v5 release
@@ -45,13 +61,14 @@ jobs:
       - name: Check last commit
         id: last_commit
         env:
-          SKIP_RELEASE_PATTERN: "^chore\\(release\\):"
-        run: if git log -1 --format=%s | grep -qE "$SKIP_RELEASE_PATTERN"; then echo "skip=true" >> $GITHUB_OUTPUT; fi
+          SKIP_RELEASE_PATTERN: "^chore: release and changelog for [0-9]"
+        run: if git log -1 --format=%s | grep -vE '\(#[0-9]+\)$' | grep -qE "$SKIP_RELEASE_PATTERN"; then echo "skip=true" >> $GITHUB_OUTPUT; fi
       - name: Bump version
         id: bump_version
         if: steps.last_commit.outputs.skip != 'true'
         env:
           MAJOR: "5"
+          PRERELEASE: ${{ inputs.prerelease != 'none' && inputs.prerelease || '' }}
         run: npx projen bump
       - name: Check if version has already been tagged
         id: tag_exists
@@ -62,5 +79,19 @@ jobs:
           cat $GITHUB_OUTPUT
       - name: Push changelog and tag
         id: push_changelog_and_tag
-        if: steps.last_commit.outputs.skip != 'true' && steps.tag_exists.outputs.exists != 'true'
+        if: steps.last_commit.outputs.skip != 'true' && steps.tag_exists.outputs.exists != 'true' && !inputs.dry_run
         run: npx projen publish:git:v5
+      - name: Show the release
+        id: show_the_release
+        if: inputs.dry_run
+        env:
+          SKIP: ${{ steps.last_commit.outputs.skip }}
+          TAG_EXISTS: ${{ steps.tag_exists.outputs.exists }}
+        run: |-
+          if [ "$SKIP" = "true" ]; then
+            echo "Nothing to release, the last commit is a release." >> $GITHUB_STEP_SUMMARY
+          elif [ "$TAG_EXISTS" = "true" ]; then
+            echo "Nothing to release, $(cat dist/releasetag.txt) is already tagged." >> $GITHUB_STEP_SUMMARY
+          else
+            cat dist/changelog.md >> $GITHUB_STEP_SUMMARY
+          fi

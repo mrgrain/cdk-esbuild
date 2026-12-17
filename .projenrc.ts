@@ -1,5 +1,5 @@
 import { components, ConstructProject } from 'mrpj';
-import { github, vscode } from 'projen';
+import { github, ReleasableCommits, vscode } from 'projen';
 import type { SourceFile } from 'ts-morph';
 import { TypeScriptSourceFile, WordmarkReadme } from './projenrc';
 import { Esbuild } from './src/private/esbuild-source';
@@ -59,6 +59,8 @@ const project = new ConstructProject({
 
   // Release
   release: true,
+  // releases are scheduled, so every scheduled run with new commits releases them
+  releasableCommits: ReleasableCommits.everyCommit(),
   majorVersions: {
     branch: 'v5',
     versionsFile: true,
@@ -96,7 +98,6 @@ const project = new ConstructProject({
         majorVersion: 2,
         minCdkVersion: '1.99.0',
         minNodeVersion: '14',
-        npmDistTags: ['cdk-v1'],
         supportedUntil: new Date('2023-06-01'),
       },
       v1: {
@@ -137,7 +138,7 @@ const project = new ConstructProject({
     Esbuild.spec,
     'jest-mock',
     'ts-morph',
-    'mrpj@^0.8.1 <1.0.0',
+    'mrpj@^0.8.6 <1.0.0',
   ],
 
   // The minimum Node.js version is only documented, package managers shouldn't enforce it
@@ -181,18 +182,15 @@ const project = new ConstructProject({
 project.addDevDeps(`@aws-cdk/aws-synthetics-alpha@${project.cdkVersion.replace(/^\^/, '')}-alpha.0`);
 
 // npm dist-tags in VERSIONS.md
-const majorVersions = components.MajorVersions.of(project);
-const branches = Object.entries(majorVersions?.branches ?? {});
-const latestBranch = branches.reduce((a, b) => (b[1].majorVersion > a[1].majorVersion ? b : a))[0];
-const branchWithTag = (tag: string) => branches.find(([, b]) => b.npmDistTags?.includes(tag))?.[0];
+const npmDistTags = components.MajorVersions.of(project)?.npmDistTags ?? {};
 components.VersionsFile.of(project)?.addContent(`## Tags on npm
 
 | Tag         | Description                                          | Major version | Will the version change?     |
 | ----------- | ---------------------------------------------------- | ------------- | ---------------------------- |
-| \`latest\`    | The latest stable release of the package             | \`${latestBranch}\`          | Yes, with new major versions |
+| \`latest\`    | The latest stable release of the package             | \`${npmDistTags.latest}\`          | Yes, with new major versions |
 | \`latest-v*\` | The latest stable release of each major version      | n/a           | No                           |
-| \`cdk-v2\`    | The latest stable release compatible with AWS CDK v2 | \`${branchWithTag('cdk-v2')}\`          | Yes, with new major versions |
-| \`cdk-v1\`    | The latest stable release compatible with AWS CDK v1 | \`${branchWithTag('cdk-v1')}\`          | No                           |`);
+| \`cdk-v2\`    | The latest stable release compatible with AWS CDK v2 | \`${npmDistTags['cdk-v2']}\`          | Yes, with new major versions |
+| \`cdk-v1\`    | The latest stable release compatible with AWS CDK v1 | \`v2\`          | No                           |`);
 
 // Go does not compile when using older versions with the current constructs requirement
 // @TODO remove when releasing v6 and upping the minium CDK requirement
