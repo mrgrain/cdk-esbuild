@@ -154,7 +154,7 @@ jobs:
       - name: Release
         id: release
         env:
-          NPM_DIST_TAG: ${{ github.event.repository.default_branch == 'v5' && 'latest' || 'latest-v5' }}
+          NPM_DIST_TAG: ${{ contains(github.ref_name, '-') && 'next-v5' || github.event.repository.default_branch == 'v5' && 'latest' || 'latest-v5' }}
           NPM_REGISTRY: registry.npmjs.org
           NPM_CONFIG_PROVENANCE: "true"
           NPM_TRUSTED_PUBLISHER: "true"
@@ -162,6 +162,7 @@ jobs:
         run: npx '-p' 'publib@latest' 'publib-npm'
       - name: Add npm dist-tags
         id: add_npm_dist-tags
+        if: "!(contains(github.ref_name, '-'))"
         run: |-
           version=$(cat dist/version.txt 2>/dev/null || cat dist.old/version.txt)
           npx -y npm@latest dist-tag add @mrgrain/cdk-esbuild@$version cdk-v2

@@ -37,6 +37,7 @@
         "BUMPFILE": "dist/version.txt",
         "RELEASETAG": "dist/releasetag.txt",
         "RELEASE_TAG_PREFIX": "",
+        "VERSIONRCOPTIONS": "{\"releaseCommitMessageFormat\":\"chore: release and changelog for {{currentTag}}\"}",
         "BUMP_PACKAGE": "commit-and-tag-version@^13"
       },
       "steps": [
@@ -57,14 +58,14 @@
           "builtin": "release/apply-version-bump"
         }
       ],
-      "condition": "git log --oneline -1 | grep -v \"chore(release):\" > /dev/null"
+      "condition": "! git log -1 --format=%s | grep -vE '\\(#[0-9]+\\)$' | grep -qE '^chore: release and changelog for [0-9]'"
     },
     "bump:releasable-commits": {
       "name": "bump:releasable-commits",
       "description": "Print the releasable commits since the latest release",
       "steps": [
         {
-          "exec": "git log --no-merges --oneline $LATEST_TAG..HEAD -E --grep '^(feat|fix|revert){1}(\\([^()[:space:]]+\\))?(!)?:[[:blank:]]+.+' -- ."
+          "exec": "git log --oneline $LATEST_TAG..HEAD"
         }
       ]
     },
@@ -411,7 +412,8 @@
         "CHANGELOG": "dist/changelog.md",
         "RELEASE_TAG_FILE": "dist/releasetag.txt",
         "PROJECT_CHANGELOG_FILE": "CHANGELOG.md",
-        "VERSION_FILE": "dist/version.txt"
+        "VERSION_FILE": "dist/version.txt",
+        "RELEASE_COMMIT_MESSAGE_FORMAT": "chore: release and changelog for {{currentTag}}"
       },
       "steps": [
         {
@@ -430,7 +432,7 @@
           ]
         }
       ],
-      "condition": "git log --oneline -1 | grep -v \"chore(release):\" > /dev/null"
+      "condition": "! git log -1 --format=%s | grep -vE '\\(#[0-9]+\\)$' | grep -qE '^chore: release and changelog for [0-9]'"
     },
     "release:tag": {
       "name": "release:tag",
@@ -441,6 +443,7 @@
         "BUMPFILE": "dist/version.txt",
         "RELEASETAG": "dist/releasetag.txt",
         "RELEASE_TAG_PREFIX": "",
+        "VERSIONRCOPTIONS": "{\"releaseCommitMessageFormat\":\"chore: release and changelog for {{currentTag}}\"}",
         "BUMP_PACKAGE": "commit-and-tag-version@^13",
         "RELEASE": "true",
         "BUMP_TYPE": "none"
@@ -547,6 +550,7 @@
         "BUMPFILE": "dist/version.txt",
         "RELEASETAG": "dist/releasetag.txt",
         "RELEASE_TAG_PREFIX": "",
+        "VERSIONRCOPTIONS": "{\"releaseCommitMessageFormat\":\"chore: release and changelog for {{currentTag}}\"}",
         "BUMP_PACKAGE": "commit-and-tag-version@^13"
       },
       "steps": [
