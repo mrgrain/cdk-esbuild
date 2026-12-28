@@ -6,8 +6,8 @@ github.com/aws/aws-cdk-go/awscdkintegtestsalpha/v2 v2.239.0-alpha.0 h1:GTIQimk4C
 github.com/aws/aws-cdk-go/awscdkintegtestsalpha/v2 v2.239.0-alpha.0/go.mod h1:tk/Ah2JWttc/v5v5+IUudi0Z/LJBwywi4Gu48psMWJU=
 github.com/aws/constructs-go/constructs/v10 v10.5.0 h1:wNCY5N9r60+bkRyiZz/KFzB8ksHbgAXybLI+8kYwbis=
 github.com/aws/constructs-go/constructs/v10 v10.5.0/go.mod h1:ZvLfkgiTKlbQhPYkZhWk+hPkevdX55ZeXQ2XqfC3xTw=
-github.com/aws/jsii-runtime-go v1.144.0 h1:6RuracrmZ43xocnCwg7SBJn+gK5Wt7ORFtja+QNx7nU=
-github.com/aws/jsii-runtime-go v1.144.0/go.mod h1:RBclAut6QKTQad8Xfqg0zLKfZ2TQTAlyP/nndiJo8/A=
+github.com/aws/jsii-runtime-go v1.145.0 h1:Fi14W4STr0NDBOm9ZuFP8iFy8PCbODSOO/6Dv5y/HXo=
+github.com/aws/jsii-runtime-go v1.145.0/go.mod h1:RBclAut6QKTQad8Xfqg0zLKfZ2TQTAlyP/nndiJo8/A=
 github.com/cdklabs/awscdk-asset-awscli-go/awscliv1/v2 v2.2.263 h1:lklcDiqF0Pn1gmmv3+1nK/k40U/mAjlvcfWHYLGtFFQ=
 github.com/cdklabs/awscdk-asset-awscli-go/awscliv1/v2 v2.2.263/go.mod h1:pQx6AJJlqdc7mbkWASwwlYobLIu3TiiLV24MPDl2q4w=
 github.com/cdklabs/awscdk-asset-node-proxy-agent-go/nodeproxyagentv6/v2 v2.1.0 h1:kElXjprC8wkpJu58vp+WFH6z0AJw4zitg5iSKJPKe3c=
