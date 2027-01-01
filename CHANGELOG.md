@@ -1,4 +1,6 @@
 
+## [5.10.1](https://github.com/mrgrain/cdk-esbuild/compare/v5.10.0...v5.10.1) (2027-01-01)
+
 ## [5.10.0](https://github.com/mrgrain/cdk-esbuild/compare/v5.9.0...v5.10.0) (2026-12-17)
 
 ### Features
