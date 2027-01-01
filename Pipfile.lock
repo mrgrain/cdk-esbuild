@@ -18,11 +18,11 @@
     "default": {
         "attrs": {
             "hashes": [
-                "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
-                "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32"
+                "sha256:6e19876ece1d8bd5020d0b66478b4142e1e24ba33a98e56124f3fec104b5fcb2",
+                "sha256:8ce5fc34601b12750c76ec11f80e940ae90a292b2f881d7f20a2a5a7a6a5f410"
             ],
-            "markers": "python_version >= '3.9'",
-            "version": "==26.1.0"
+            "markers": "python_version >= '3.10'",
+            "version": "==26.2.0"
         },
         "aws-cdk-lib": {
             "hashes": [
@@ -35,11 +35,11 @@
         },
         "aws-cdk.asset-awscli-v1": {
             "hashes": [
-                "sha256:60c7746d4541318557201a5875a63a1bb902eea8438546496a86b29f236d7556",
-                "sha256:cc7a9eeedf1478193dafb3e69c3466e26e63f5b0d0a44bc1a70dd65193d432bd"
+                "sha256:701404944e6dd95879acede2f9189c61d8ff73dffd9632e01b77a1e3f7abee67",
+                "sha256:f5e569103ac5c692ef96291994dae33827ff002a8298e925411280a869867d44"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.2.298"
+            "version": "==2.2.299"
         },
         "aws-cdk.asset-kubectl-v20": {
             "hashes": [
@@ -84,16 +84,15 @@
         },
         "jsii": {
             "hashes": [
-                "sha256:ac495842fd9ae80d91c295efddcf7e7a6c9ed4869dc1f29b8a4c767e6a75b84f",
-                "sha256:d2a9e49c91d7ea83f1e208e53da9d1f43d5b787dcbec7792d5a04e0a6e0b33d8"
+                "sha256:25bdb9eb2574d3f28af0a709a8a867b01210907d3877d95acbb15c7e9505cf51",
+                "sha256:7571678a147b0b0ef39ec7445726131410c269e678823c7b64ebf1968ae1234f"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.144.0"
+            "version": "==1.145.0"
         },
         "mrgrain-cdk-esbuild": {
             "hashes": [
-                "sha256:0e6964cb1fee15ec493b1130d8b670b97cd39defced10fda95aafa9a4644c703",
-                "sha256:9baea720b26b1c2715a4be6e68289656c09dd8801519b0b3e826917f830fba3b"
+                "sha256:1c0f2528d28596c784bb92dcb6aa4888e8d24ff1d3b0bf8e267315ed00a66224"
             ],
             "version": "==0.0.0"
         },
